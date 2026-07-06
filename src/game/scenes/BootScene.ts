@@ -142,19 +142,27 @@ export class BootScene extends Phaser.Scene {
     g.destroy();
   }
 
-  // ===== 干员立绘贴图：程序化抽象人物剪影 =====
+  // ===== 干员立绘贴图：按职业注入装备特征 =====
   private generateOperatorPortraits(): void {
     OPERATORS.forEach((op) => {
-      this.makePortrait(`portrait_${op.id}`, op.color, op.accent, op.portraitHue);
+      this.makePortrait(`portrait_${op.id}`, op.color, op.accent, op.portraitHue, op.class);
     });
   }
 
-  private makePortrait(key: string, color: string, accent: string, hue: number): void {
+  private makePortrait(
+    key: string,
+    color: string,
+    accent: string,
+    _hue: number,
+    opClass: string
+  ): void {
     const w = 96;
     const h = 128;
     const g = this.make.graphics({ x: 0, y: 0 }, false);
     const c = hexToRgb(color);
     const a = hexToRgb(accent);
+    const accentColor = (a.r << 16) | (a.g << 8) | a.b;
+    const bodyColor = (c.r << 16) | (c.g << 8) | c.b;
 
     // 背景渐变（用矩形条带模拟）
     for (let y = 0; y < h; y++) {
@@ -177,6 +185,9 @@ export class BootScene extends Phaser.Scene {
     g.lineTo(w / 2 - 26, h - 8);
     g.closePath();
     g.fillPath();
+
+    // ===== 职业装备特征（v2 新增） =====
+    this.drawClassGear(g, opClass, w, h, accentColor, bodyColor);
     // 装饰：能量线
     g.lineStyle(2, (a.r << 16) | (a.g << 8) | a.b, 0.9);
     g.lineBetween(w / 2, 50, w / 2, h - 12);
@@ -242,5 +253,107 @@ export class BootScene extends Phaser.Scene {
     ag.fillTriangle(24, 4, 32, 8, 24, 12);
     ag.generateTexture("icon_attack", 32, 16);
     ag.destroy();
+  }
+
+  // ===== 按职业绘制装备特征（v2-02） =====
+  private drawClassGear(
+    g: Phaser.GameObjects.Graphics,
+    opClass: string,
+    w: number,
+    h: number,
+    accentColor: number,
+    bodyColor: number
+  ): void {
+    const cx = w / 2;
+    g.lineStyle(2, accentColor, 1);
+    g.fillStyle(accentColor, 0.9);
+
+    switch (opClass) {
+      case "guard":
+        // 双刃：身体两侧斜向剑刃
+        g.lineStyle(3, accentColor, 1);
+        g.lineBetween(cx - 22, 56, cx - 34, 88);
+        g.lineBetween(cx + 22, 56, cx + 34, 88);
+        // 刀柄
+        g.fillStyle(bodyColor, 1);
+        g.fillCircle(cx - 22, 56, 2);
+        g.fillCircle(cx + 22, 56, 2);
+        break;
+
+      case "sniper":
+        // 弓：弧线 + 箭
+        g.lineStyle(2, accentColor, 1);
+        g.beginPath();
+        g.arc(cx + 20, 70, 22, -Math.PI / 3, Math.PI / 3);
+        g.strokePath();
+        // 箭
+        g.lineStyle(1, 0xffffff, 0.9);
+        g.lineBetween(cx - 8, 70, cx + 30, 70);
+        g.fillStyle(accentColor, 1);
+        g.fillTriangle(cx + 30, 67, cx + 36, 70, cx + 30, 73);
+        break;
+
+      case "caster":
+        // 法杖：竖线 + 顶端宝石
+        g.lineStyle(2, accentColor, 1);
+        g.lineBetween(cx + 22, 50, cx + 22, h - 14);
+        // 顶端六边形宝石
+        g.fillStyle(bodyColor, 1);
+        g.beginPath();
+        for (let i = 0; i < 6; i++) {
+          const ang = (i / 6) * Math.PI * 2 - Math.PI / 2;
+          const px = cx + 22 + Math.cos(ang) * 5;
+          const py = 50 + Math.sin(ang) * 5;
+          if (i === 0) g.moveTo(px, py);
+          else g.lineTo(px, py);
+        }
+        g.closePath();
+        g.fillPath();
+        // 宝石光晕
+        g.lineStyle(1, 0xffffff, 0.6);
+        g.strokeCircle(cx + 22, 50, 6);
+        break;
+
+      case "medic":
+        // 十字医疗徽章
+        g.fillStyle(accentColor, 1);
+        g.fillRect(cx - 18, 64, 12, 4);
+        g.fillRect(cx - 14, 60, 4, 12);
+        // 圆环
+        g.lineStyle(1.5, accentColor, 0.8);
+        g.strokeCircle(cx - 12, 66, 9);
+        break;
+
+      case "defender":
+        // 盾牌：左侧
+        g.fillStyle(accentColor, 0.85);
+        g.beginPath();
+        g.moveTo(cx - 30, 56);
+        g.lineTo(cx - 18, 56);
+        g.lineTo(cx - 18, 80);
+        g.lineTo(cx - 24, 88);
+        g.lineTo(cx - 30, 80);
+        g.closePath();
+        g.fillPath();
+        g.lineStyle(2, bodyColor, 1);
+        g.strokePath();
+        // 盾中央纹章
+        g.fillStyle(bodyColor, 1);
+        g.fillCircle(cx - 24, 70, 3);
+        break;
+
+      case "support":
+        // 光环：头顶圆环 + 浮动节点
+        g.lineStyle(1.5, accentColor, 0.8);
+        g.strokeCircle(cx, 30, 18);
+        g.strokeCircle(cx, 30, 24);
+        // 浮动节点
+        g.fillStyle(accentColor, 1);
+        for (let i = 0; i < 3; i++) {
+          const ang = (i / 3) * Math.PI * 2 - Math.PI / 2;
+          g.fillCircle(cx + Math.cos(ang) * 21, 30 + Math.sin(ang) * 21, 2);
+        }
+        break;
+    }
   }
 }

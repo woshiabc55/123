@@ -7,6 +7,7 @@ import DeployPanel from "@/components/battle/DeployPanel";
 import SkillBar from "@/components/battle/SkillBar";
 import CameraControls from "@/components/battle/CameraControls";
 import BattleLog from "@/components/battle/BattleLog";
+import Tutorial from "@/components/battle/Tutorial";
 import { useGameStore } from "@/store/useGameStore";
 import { STAGE } from "@/game/data/stage";
 
@@ -82,6 +83,9 @@ export default function Battle() {
 
         {/* 四角装饰 */}
         <CornerDecor />
+
+        {/* v2-04：新手引导 */}
+        <Tutorial />
       </div>
     </div>
   );

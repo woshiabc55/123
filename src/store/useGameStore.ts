@@ -31,6 +31,9 @@ interface GameStore {
   currentWave: number;
   totalWaves: number;
   waveInProgress: boolean;
+  objectiveHp: number; // 防御目标剩余生命（v2-03 同步）
+  objectiveMaxHp: number;
+  prepTimer: number; // 开局准备倒计时（秒），>0 时敌方暂停出怪
 
   // ===== 干员 =====
   selectedOperator: OperatorConfig | null; // 待部署的干员
@@ -61,6 +64,8 @@ interface GameStore {
   updateOperator: (id: string, patch: Partial<RuntimeOperator>) => void;
   removeOperator: (id: string) => void;
   setDeployPoints: (n: number) => void;
+  setObjectiveHp: (n: number) => void;
+  setPrepTimer: (n: number) => void;
   setWave: (n: number, total: number, inProgress: boolean) => void;
   setEnemies: (e: EnemyRuntime[]) => void;
   setCameraView: (v: CameraView) => void;
@@ -84,6 +89,9 @@ export const useGameStore = create<GameStore>((set) => ({
   currentWave: 0,
   totalWaves: 3,
   waveInProgress: false,
+  objectiveHp: 10,
+  objectiveMaxHp: 10,
+  prepTimer: 3,
 
   selectedOperator: null,
   deployedOperators: [],
@@ -130,6 +138,9 @@ export const useGameStore = create<GameStore>((set) => ({
 
   setDeployPoints: (n) => set({ deployPoints: n }),
 
+  setObjectiveHp: (n: number) => set({ objectiveHp: Math.max(0, n) }),
+  setPrepTimer: (n: number) => set({ prepTimer: Math.max(0, n) }),
+
   setWave: (n, total, inProgress) =>
     set({ currentWave: n, totalWaves: total, waveInProgress: inProgress }),
 
@@ -172,6 +183,9 @@ export const useGameStore = create<GameStore>((set) => ({
       currentWave: 0,
       totalWaves: 3,
       waveInProgress: false,
+      objectiveHp: 10,
+      objectiveMaxHp: 10,
+      prepTimer: 3,
       selectedOperator: null,
       deployedOperators: [],
       enemies: [],

@@ -5,6 +5,7 @@ import type { EnemyRuntime } from "@/store/useGameStore";
 import type { RuntimeOperator } from "@/game/types";
 import type { EnemySpawn } from "@/game/types";
 import { hexToRgb } from "../palette";
+import { ParticlePool } from "../ParticlePool";
 
 const CELL = 56; // 单元格像素
 const GRID_W = STAGE.gridSize.cols * CELL;
@@ -43,6 +44,7 @@ export class BattleScene extends Phaser.Scene {
   private timeAccum = 0;
   private scanlineGfx!: Phaser.GameObjects.Graphics;
   private bgParticles!: Phaser.GameObjects.Particles.ParticleEmitter;
+  private particlePool!: ParticlePool; // v2-05 粒子池
 
   constructor() {
     super("BattleScene");
@@ -79,8 +81,12 @@ export class BattleScene extends Phaser.Scene {
     // 旋转控制（自由视角下拖拽）
     this.cameras.main.setRotation(0);
 
-    // 开始第一波
-    this.startNextWave();
+    // v2-03：开局准备倒计时 3 秒后再开始第一波
+    store.addLog("system", "战斗准备 · 3 秒后敌方推进");
+    this.time.delayedCall(3000, () => {
+      if (useGameStore.getState().battleEnded) return;
+      this.startNextWave();
+    });
 
     // 同步初始状态
     store.setWave(1, STAGE.waves.length, true);
@@ -114,6 +120,11 @@ export class BattleScene extends Phaser.Scene {
 
     const dt = (deltaMs / 1000) * store.battleSpeed;
     this.timeAccum += dt;
+
+    // v2-03：准备倒计时同步到 store
+    if (store.prepTimer > 0) {
+      store.setPrepTimer(store.prepTimer - dt);
+    }
 
     this.updateEnemies(dt);
     this.updateOperators(dt);
@@ -207,6 +218,9 @@ export class BattleScene extends Phaser.Scene {
     this.scanlineGfx.setDepth(30);
     this.scanlineGfx.fillStyle(0x00d4ff, 0.15);
     this.scanlineGfx.fillRect(0, 0, GRID_W, 2);
+
+    // v2-05：初始化粒子池
+    this.particlePool = new ParticlePool(this, this.fxLayer);
   }
 
   private updateScanline(): void {
@@ -646,12 +660,12 @@ export class BattleScene extends Phaser.Scene {
         }
       });
 
-      // 攻击
+      // 攻击（v2-03：节奏调优，攻击间隔 1.2s，能量 +5）
       if (target && os.attackCd <= 0) {
-        os.attackCd = 1.0;
+        os.attackCd = 1.2;
         this.fireAttack(os, target);
         // 能量积累
-        os.rt.energy = Math.min(100, os.rt.energy + 6);
+        os.rt.energy = Math.min(100, os.rt.energy + 5);
         os.rt.skillReady = os.rt.energy >= 100;
       }
 
@@ -686,18 +700,14 @@ export class BattleScene extends Phaser.Scene {
       onComplete: () => line.destroy(),
     });
 
-    // 命中粒子
-    const hit = this.add.particles(target.sprite.x, target.sprite.y, `particle_${os.rt.config.skills[0].palette}`, {
-      speed: { min: 40, max: 120 },
-      lifespan: 400,
-      scale: { start: 0.6, end: 0 },
-      quantity: 6,
-      blendMode: "ADD",
-      emitting: false,
-    });
-    hit.explode(6);
-    this.fxLayer.add(hit);
-    this.time.delayedCall(500, () => hit.destroy());
+    // 命中粒子（v2-05：池化复用）
+    this.particlePool.burst(
+      target.sprite.x,
+      target.sprite.y,
+      `particle_${os.rt.config.skills[0].palette}`,
+      6,
+      { speed: { min: 40, max: 120 }, lifespan: 400, scale: { start: 0.6, end: 0 } }
+    );
 
     // 伤害
     const dmg = os.rt.config.stats.atk * 0.5;
@@ -743,18 +753,14 @@ export class BattleScene extends Phaser.Scene {
   private killEnemy(es: EnemySprite, killedByOperator: boolean): void {
     if (!es.alive) return;
     es.alive = false;
-    // 死亡粒子
-    const burst = this.add.particles(es.sprite.x, es.sprite.y, "particle_white", {
-      speed: { min: 60, max: 200 },
-      lifespan: 600,
-      scale: { start: 0.8, end: 0 },
-      quantity: 20,
-      blendMode: "ADD",
-      emitting: false,
-    });
-    burst.explode(20);
-    this.fxLayer.add(burst);
-    this.time.delayedCall(800, () => burst.destroy());
+    // 死亡粒子（v2-05：池化复用）
+    this.particlePool.burst(
+      es.sprite.x,
+      es.sprite.y,
+      "particle_white",
+      20,
+      { speed: { min: 60, max: 200 }, lifespan: 600, scale: { start: 0.8, end: 0 } }
+    );
 
     this.tweens.add({
       targets: es.sprite,
@@ -770,6 +776,8 @@ export class BattleScene extends Phaser.Scene {
 
   private updateObjective(): void {
     this.objectiveText.setText(`${Math.max(0, this.objectiveHp)}`);
+    // v2-03：同步到 store 供 HUD 显示
+    useGameStore.getState().setObjectiveHp(this.objectiveHp);
   }
 
   // ===== 同步到 store =====

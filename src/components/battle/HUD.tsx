@@ -9,6 +9,9 @@ export default function HUD() {
   const totalWaves = useGameStore((s) => s.totalWaves);
   const enemies = useGameStore((s) => s.enemies);
   const waveInProgress = useGameStore((s) => s.waveInProgress);
+  const objectiveHp = useGameStore((s) => s.objectiveHp);
+  const objectiveMaxHp = useGameStore((s) => s.objectiveMaxHp);
+  const prepTimer = useGameStore((s) => s.prepTimer);
   const battlePaused = useGameStore((s) => s.battlePaused);
   const battleSpeed = useGameStore((s) => s.battleSpeed);
   const battleEnded = useGameStore((s) => s.battleEnded);
@@ -41,8 +44,14 @@ export default function HUD() {
       />
       <Divider />
 
-      {/* 防御目标（简化展示） */}
-      <Stat icon={<Shield className="w-3.5 h-3.5" />} label="OBJ" value="10" color="#22d3a6" />
+      {/* 防御目标（v2-03：显示真实剩余生命） */}
+      <Stat
+        icon={<Shield className="w-3.5 h-3.5" />}
+        label="OBJ"
+        value={`${objectiveHp}/${objectiveMaxHp}`}
+        color={objectiveHp <= 3 ? "#ff2e63" : "#22d3a6"}
+        pulse={objectiveHp <= 3}
+      />
 
       {/* 中央状态条 */}
       <div className="flex-1 mx-3 flex items-center justify-center">
@@ -62,7 +71,12 @@ export default function HUD() {
               ‖ PAUSED
             </span>
           )}
-          {!battleEnded && !battlePaused && (
+          {!battleEnded && !battlePaused && prepTimer > 0 && (
+            <span className="font-display font-bold text-sm text-neon-cyan tracking-[0.3em] animate-pulse">
+              ⏱ PREP · {Math.ceil(prepTimer)}s
+            </span>
+          )}
+          {!battleEnded && !battlePaused && prepTimer <= 0 && (
             <span className="font-mono text-[10px] text-neon-cyan/70 tracking-widest">
               <span className="inline-block w-1.5 h-1.5 rounded-full bg-neon-jade mr-2 animate-pulse" />
               COMBAT ACTIVE

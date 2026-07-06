@@ -1,6 +1,8 @@
 import { useMemo } from "react";
-import type { OperatorConfig } from "@/game/types";
+import type { OperatorConfig, OperatorClass } from "@/game/types";
 import { cn } from "@/lib/utils";
+import { Swords, Crosshair, Wand2, Plus, Shield, Sparkles } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
 
 interface OperatorPortraitProps {
   operator: OperatorConfig;
@@ -112,6 +114,9 @@ export default function OperatorPortrait({
               animation: animated ? "energyFlow 3.5s ease-in-out infinite" : undefined,
             }}
           />
+
+          {/* ★ 职业装备特征（v2-02） */}
+          <ClassGear opClass={operator.class} color={accent} />
         </div>
 
         {/* 底部反光 */}
@@ -146,6 +151,35 @@ export default function OperatorPortrait({
           100% { top: 80%; opacity: 0; }
         }
       `}</style>
+    </div>
+  );
+}
+
+// ===== 职业装备图标层（v2-02） =====
+const CLASS_ICON: Record<OperatorClass, LucideIcon> = {
+  guard: Swords,
+  sniper: Crosshair,
+  caster: Wand2,
+  medic: Plus,
+  defender: Shield,
+  support: Sparkles,
+};
+
+function ClassGear({ opClass, color }: { opClass: OperatorClass; color: string }) {
+  const Icon = CLASS_ICON[opClass];
+  return (
+    <div
+      className="absolute"
+      style={{
+        right: "6%",
+        top: "30%",
+        width: "22%",
+        height: "22%",
+        color,
+        filter: `drop-shadow(0 0 6px ${color})`,
+      }}
+    >
+      <Icon className="w-full h-full" strokeWidth={1.5} />
     </div>
   );
 }
