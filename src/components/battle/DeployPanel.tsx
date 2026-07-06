@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { OPERATORS } from "@/game/data/operators";
 import { CLASS_COLORS, CLASS_LABELS } from "@/game/palette";
 import { useGameStore } from "@/store/useGameStore";
@@ -11,7 +11,12 @@ export default function DeployPanel() {
   const selectedOperator = useGameStore((s) => s.selectedOperator);
   const selectOperatorForDeploy = useGameStore((s) => s.selectOperatorForDeploy);
   const deployPoints = useGameStore((s) => s.deployPoints);
-  const deployedIds = useGameStore((s) => s.deployedOperators.map((o) => o.config.id));
+  // u41 修复：选取稳定引用，避免在 selector 中 .map() 产生新数组导致无限重渲染
+  const deployedOperators = useGameStore((s) => s.deployedOperators);
+  const deployedIds = useMemo(
+    () => deployedOperators.map((o) => o.config.id),
+    [deployedOperators]
+  );
 
   // v17：移动端默认折叠
   const [collapsed, setCollapsed] = useState(false);
