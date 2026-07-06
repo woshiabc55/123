@@ -77,20 +77,30 @@ export default function SkillPreview({ skill, operator, onClose }: SkillPreviewP
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-md p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-md p-4 overlay-fade-in"
       onClick={onClose}
     >
+      {/* u16：覆盖层径向光晕 */}
       <div
-        className="relative w-full max-w-3xl glass-panel clip-corner overflow-hidden"
+        className="absolute inset-0 pointer-events-none"
+        style={{
+          background: `radial-gradient(circle at 50% 50%, ${palette.hex}15 0%, transparent 60%)`,
+        }}
+      />
+      <div
+        className="relative w-full max-w-3xl glass-panel-elev clip-corner overflow-hidden"
         style={{ animation: "skillPopIn 0.4s cubic-bezier(0.22,1.2,0.4,1) both" }}
         onClick={(e) => e.stopPropagation()}
       >
-        {/* 顶部色带 */}
-        <div className="h-1" style={{ background: `linear-gradient(90deg, ${palette.hex}, ${palette.glow})` }} />
+        {/* u16：顶部色带 + 流光 */}
+        <div className="relative h-1 overflow-hidden" style={{ background: `linear-gradient(90deg, ${palette.hex}, ${palette.glow})` }}>
+          <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/40 to-transparent skill-band-flow" />
+        </div>
 
         <button
           onClick={onClose}
-          className="absolute top-3 right-3 z-10 rounded bg-white/5 p-1.5 text-white/70 transition hover:bg-white/15 hover:text-white"
+          className="absolute top-3 right-3 z-10 rounded-full bg-white/5 p-1.5 text-white/70 transition hover:bg-white/15 hover:text-white hover:rotate-90"
+          style={{ boxShadow: "inset 0 0 0 1px rgba(255,255,255,0.1)" }}
           aria-label="关闭"
         >
           <X size={18} />
@@ -104,9 +114,9 @@ export default function SkillPreview({ skill, operator, onClose }: SkillPreviewP
 
           {/* 右：详情 */}
           <div className="min-w-0">
-            <div className="font-display text-[10px] tracking-[0.3em] text-white/40">{skill.nameEn}</div>
+            <div className="t-eyebrow">{skill.nameEn}</div>
             <h2
-              className="font-display text-3xl font-black"
+              className="t-display-xl text-3xl"
               style={{ color: palette.hex, textShadow: `0 0 16px ${palette.hex}80` }}
             >
               {skill.name}
@@ -115,7 +125,7 @@ export default function SkillPreview({ skill, operator, onClose }: SkillPreviewP
 
             {/* 特效预览画布 */}
             <div
-              className="relative mt-3 h-[180px] overflow-hidden clip-corner-sm bg-abyss-900"
+              className="relative mt-3 h-[180px] overflow-hidden clip-corner-sm glass-inset"
               style={{ boxShadow: `inset 0 0 40px ${palette.hex}30` }}
             >
               <div
@@ -147,12 +157,12 @@ export default function SkillPreview({ skill, operator, onClose }: SkillPreviewP
               <div className="absolute bottom-2 left-2 data-stream">SPECIAL FX PREVIEW</div>
             </div>
 
-            {/* 数值 */}
+            {/* u16：数值卡片 */}
             <div className="mt-3 grid grid-cols-4 gap-2">
               {stats.map((s) => (
-                <div key={s.label} className="glass-panel clip-corner-sm p-2 text-center">
-                  <div className="text-[10px] font-tech text-white/40">{s.label}</div>
-                  <div className={cn("font-mono text-sm font-bold", s.color)}>{s.value}</div>
+                <div key={s.label} className="glass-panel clip-corner-sm p-2 text-center hover-lift">
+                  <div className="t-label text-white/40">{s.label}</div>
+                  <div className={cn("t-mono text-sm font-bold mt-0.5", s.color)}>{s.value}</div>
                 </div>
               ))}
             </div>
@@ -163,9 +173,23 @@ export default function SkillPreview({ skill, operator, onClose }: SkillPreviewP
       </div>
 
       <style>{`
+        @keyframes overlayFadeIn {
+          from { opacity: 0; backdrop-filter: blur(0); }
+          to { opacity: 1; backdrop-filter: blur(12px); }
+        }
+        .overlay-fade-in {
+          animation: overlayFadeIn 0.3s ease-out both;
+        }
+        @keyframes skillBandFlow {
+          0% { transform: translateX(-100%); }
+          100% { transform: translateX(100%); }
+        }
+        .skill-band-flow {
+          animation: skillBandFlow 3s ease-in-out infinite;
+        }
         @keyframes skillPopIn {
-          from { opacity: 0; transform: scale(0.8); }
-          to { opacity: 1; transform: scale(1); }
+          from { opacity: 0; transform: scale(0.85) translateY(20px); }
+          to { opacity: 1; transform: scale(1) translateY(0); }
         }
         @keyframes particleBurst {
           0% { transform: translate(-50%, -50%) scale(0); opacity: 1; }

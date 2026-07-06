@@ -2,11 +2,50 @@ import { Link } from "react-router-dom";
 import { OPERATORS } from "@/game/data/operators";
 import { ArrowRight, Crosshair, BookOpen, Film, Radio } from "lucide-react";
 import AchievementsPanel from "@/components/AchievementsPanel";
+import { useTilt } from "@/hooks/useTilt";
+
+// u7：背景漂浮粒子（程序化生成，避免外部资源）
+const HERO_PARTICLES = Array.from({ length: 14 }, (_, i) => ({
+  left: (i * 7.3 + 5) % 100,
+  top: (i * 13.7 + 10) % 100,
+  size: 2 + (i % 3),
+  delay: (i * 0.4) % 4,
+  duration: 6 + (i % 4) * 2,
+  color: i % 3 === 0 ? "#00d4ff" : i % 3 === 1 ? "#ff2e63" : "#ffd166",
+}));
 
 // ===== 主入口页：电影级着陆页 =====
 export default function Home() {
+  const heroTilt = useTilt(6);
   return (
     <div className="app-bg h-full w-full overflow-y-auto relative">
+      {/* u7：Hero 背景漂浮粒子层 */}
+      <div className="absolute inset-0 pointer-events-none overflow-hidden z-0">
+        {HERO_PARTICLES.map((p, i) => (
+          <span
+            key={i}
+            className="absolute rounded-full"
+            style={{
+              left: `${p.left}%`,
+              top: `${p.top}%`,
+              width: p.size,
+              height: p.size,
+              background: p.color,
+              boxShadow: `0 0 8px ${p.color}`,
+              opacity: 0.5,
+              animation: `heroFloat ${p.duration}s ease-in-out ${p.delay}s infinite`,
+            }}
+          />
+        ))}
+        {/* u7：径向光晕 */}
+        <div
+          className="absolute inset-0"
+          style={{
+            background:
+              "radial-gradient(circle at 70% 30%, rgba(0,212,255,0.08) 0%, transparent 50%), radial-gradient(circle at 20% 70%, rgba(255,46,99,0.06) 0%, transparent 50%)",
+          }}
+        />
+      </div>
       {/* 顶部品牌 */}
       <header className="relative z-10 flex items-center justify-between px-8 py-5">
         <div className="flex items-center gap-3">
@@ -38,9 +77,21 @@ export default function Home() {
               <span className="font-mono text-[11px] text-neon-cyan tracking-[0.4em]">TACTICAL STRATEGY · 2026</span>
             </div>
             <h1 className="font-display font-black leading-[0.95]">
-              <span className="block text-7xl text-white">方舟</span>
-              <span className="block text-7xl text-gradient-cyan">指令</span>
-              <span className="block mt-2 text-2xl font-bold text-white/40 tracking-[0.3em]">ARK COMMAND</span>
+              <span className="block text-7xl text-white hero-title-line" style={{ animationDelay: "0s" }}>
+                方舟
+              </span>
+              <span
+                className="block text-7xl text-gradient-cyan hero-title-line"
+                style={{ animationDelay: "0.12s" }}
+              >
+                指令
+              </span>
+              <span
+                className="block mt-2 text-2xl font-bold text-white/40 tracking-[0.3em] hero-title-line"
+                style={{ animationDelay: "0.24s" }}
+              >
+                ARK COMMAND
+              </span>
             </h1>
             <p className="text-white/60 text-base leading-relaxed max-w-lg">
               在源石灾变后的废土之上，指挥官，部署你的干员，释放电影级技能演出。
@@ -90,8 +141,12 @@ export default function Home() {
             </div>
           </div>
 
-          {/* 右：干员立绘墙 */}
-          <div className="relative h-[480px]">
+          {/* 右：干员立绘墙（u7 tilt + 光晕跟随） */}
+          <div
+            className="relative h-[480px] tilt-card glow-follow"
+            onMouseMove={heroTilt.onMouseMove}
+            onMouseLeave={heroTilt.onMouseLeave}
+          >
             <div className="absolute inset-0 grid grid-cols-3 gap-3">
               {OPERATORS.slice(0, 6).map((op, i) => (
                 <div
@@ -159,17 +214,21 @@ export default function Home() {
               color: "#ffd166",
             },
           ].map((f) => (
-            <div key={f.en} className="glass-panel clip-corner p-5 group hover:bg-white/[0.04] transition-colors">
+            <div
+              key={f.en}
+              className="glass-panel clip-corner p-5 group hover:bg-white/[0.04] transition-all hover-lift tech-corners border-sweep relative"
+              style={{ animationDelay: "0.1s" }}
+            >
               <div
-                className="w-11 h-11 clip-corner-sm flex items-center justify-center mb-3"
-                style={{ background: f.color + "20", color: f.color, boxShadow: `0 0 16px ${f.color}40` }}
+                className="w-11 h-11 clip-corner-sm flex items-center justify-center mb-3 transition-transform group-hover:scale-110"
+                style={{ background: `linear-gradient(135deg, ${f.color}30, ${f.color}10)`, color: f.color, boxShadow: `0 0 16px ${f.color}40, inset 0 0 0 1px ${f.color}40` }}
               >
                 <f.icon className="w-5 h-5" />
               </div>
-              <div className="font-mono text-[10px] tracking-[0.3em]" style={{ color: f.color }}>
+              <div className="t-mono text-[10px] tracking-[0.3em]" style={{ color: f.color }}>
                 {f.en}
               </div>
-              <div className="font-display font-bold text-lg text-white mt-1">{f.title}</div>
+              <div className="t-display font-bold text-lg text-white mt-1 glow-underline inline-block">{f.title}</div>
               <div className="text-sm text-white/50 mt-2 leading-relaxed">{f.desc}</div>
             </div>
           ))}
@@ -187,6 +246,20 @@ export default function Home() {
           ENGINE: PHASER 3 + REACT 18
         </span>
       </footer>
+
+      <style>{`
+        @keyframes heroFloat {
+          0%, 100% { transform: translateY(0) translateX(0); opacity: 0.5; }
+          50% { transform: translateY(-24px) translateX(8px); opacity: 0.9; }
+        }
+        @keyframes heroTitleIn {
+          from { opacity: 0; transform: translateY(28px); filter: blur(8px); }
+          to { opacity: 1; transform: translateY(0); filter: blur(0); }
+        }
+        .hero-title-line {
+          animation: heroTitleIn 0.8s var(--ease-out-expo) both;
+        }
+      `}</style>
     </div>
   );
 }

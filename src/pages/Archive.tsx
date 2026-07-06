@@ -42,31 +42,41 @@ export default function Archive() {
             <p className="font-display text-xs tracking-[0.4em] text-white/40">干员档案</p>
           </div>
 
-          {/* 干员选择器 */}
+          {/* 干员选择器（u8：稀有度边框 + 悬浮光带） */}
           <div className="flex gap-2 overflow-x-auto py-1" style={{ maxWidth: "60%" }}>
             {OPERATORS.map((op) => {
               const active = op.id === selectedId;
+              const rarityClass =
+                op.rarity >= 6 ? "rarity-gold" : op.rarity >= 5 ? "rarity-magenta" : "rarity-cyan";
               return (
                 <button
                   key={op.id}
                   onClick={() => setSelectedId(op.id)}
                   title={op.codename}
                   className={cn(
-                    "relative shrink-0 clip-corner-sm transition-all",
-                    active ? "scale-110" : "opacity-60 hover:opacity-100"
+                    "relative shrink-0 clip-corner-sm transition-all duration-300 hover-lift",
+                    active ? "scale-110 " + rarityClass : "opacity-60 hover:opacity-100"
                   )}
                   style={{ width: 44, height: 44 }}
                 >
                   <div
-                    className="flex h-full w-full items-center justify-center font-display text-xs font-bold"
+                    className="relative flex h-full w-full items-center justify-center font-display text-xs font-bold overflow-hidden"
                     style={{
                       background: `radial-gradient(circle, ${op.color}30, #0a0e1a)`,
                       color: op.color,
                       border: `1px solid ${active ? op.color : "rgba(255,255,255,0.1)"}`,
-                      boxShadow: active ? `0 0 12px ${op.color}80` : "none",
                     }}
                   >
                     {op.codename.charAt(0)}
+                    {/* u8：悬浮顶部光带 */}
+                    <span
+                      className="absolute top-0 left-0 right-0 h-px opacity-0 group-hover:opacity-100 transition-opacity"
+                      style={{ background: `linear-gradient(90deg, transparent, ${op.color}, transparent)` }}
+                    />
+                    {/* u8：稀有度星点 */}
+                    {op.rarity >= 6 && (
+                      <span className="absolute bottom-0.5 right-0.5 w-1 h-1 rounded-full bg-neon-gold shadow-glow-gold" />
+                    )}
                   </div>
                 </button>
               );
@@ -131,13 +141,26 @@ export default function Archive() {
             </div>
           </div>
 
-          {/* 中栏：立绘 */}
+          {/* 中栏：立绘（u14：发光底座 + 数据流光带） */}
           <div
-            className="flex flex-col items-center justify-center"
+            className="relative flex flex-col items-center justify-center"
             style={{ animation: "fadeInUp 0.6s ease-out 0.1s both" }}
           >
+            {/* u14：立绘背后光晕 */}
+            <div
+              className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-80 h-80 rounded-full pointer-events-none -z-10"
+              style={{
+                background: `radial-gradient(circle, ${operator.color}20 0%, transparent 70%)`,
+                filter: "blur(20px)",
+              }}
+            />
             <OperatorPortrait operator={operator} size={360} />
-            <div className="mt-3 w-full glass-panel clip-corner-sm px-3 py-2">
+            <div className="mt-3 w-full glass-panel clip-corner-sm px-3 py-2 relative overflow-hidden">
+              {/* u14：数据流顶部光带 */}
+              <div
+                className="absolute top-0 left-0 right-0 h-px"
+                style={{ background: `linear-gradient(90deg, transparent, ${operator.color}, transparent)` }}
+              />
               <div className="data-stream overflow-hidden whitespace-nowrap">
                 {`> OP_${operator.codenameEn} :: STATUS=STANDBY :: HP ${operator.stats.hp} :: ATK ${operator.stats.atk} :: SYNC 100% :: READY`}
               </div>

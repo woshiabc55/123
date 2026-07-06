@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createPhaserGame, triggerSkillFromUI } from "@/game/PhaserGame";
 import type Phaser from "phaser";
 import Nav from "@/components/Nav";
@@ -15,20 +15,30 @@ import { STAGE } from "@/game/data/stage";
 import { OPERATORS } from "@/game/data/operators";
 import type { CameraView } from "@/game/types";
 
+// u17：启动加载状态
+type LoadState = "loading" | "ready";
+
 // ===== 战术作战页：Phaser 战场 + 悬浮 HUD =====
 export default function Battle() {
   const containerRef = useRef<HTMLDivElement>(null);
   const gameRef = useRef<Phaser.Game | null>(null);
   const reset = useGameStore((s) => s.reset);
   const scanlineOn = useGameStore((s) => s.settings.scanline);
+  // u17：加载状态
+  const [loadState, setLoadState] = useState<LoadState>("loading");
 
   useEffect(() => {
     if (!containerRef.current || gameRef.current) return;
     // 重置 store 状态
     reset();
     gameRef.current = createPhaserGame(containerRef.current);
+    // u17：等场景创建完成后切换到 ready
+    gameRef.current.events.once("ready", () => setLoadState("ready"));
+    // 兜底：500ms 后强制 ready
+    const t = window.setTimeout(() => setLoadState("ready"), 500);
 
     return () => {
+      window.clearTimeout(t);
       gameRef.current?.destroy(true);
       gameRef.current = null;
     };
@@ -147,6 +157,40 @@ export default function Battle() {
 
         {/* v13：战斗结算页 */}
         <BattleResult />
+
+        {/* u17：启动加载覆盖层 */}
+        {loadState === "loading" && (
+          <div className="absolute inset-0 z-40 flex items-center justify-center bg-abyss-900/95 backdrop-blur-sm">
+            <div className="flex flex-col items-center gap-4">
+              {/* u17：旋转六边形 */}
+              <div className="relative w-16 h-16">
+                <div className="absolute inset-0 clip-hex border-2 border-neon-cyan/40 animate-spin-slow" />
+                <div className="absolute inset-2 clip-hex border-2 border-neon-cyan/70 animate-spin-slow" style={{ animationDirection: "reverse", animationDuration: "8s" }} />
+                <div className="absolute inset-0 flex items-center justify-center">
+                  <span className="font-display font-black text-neon-cyan text-xl">A</span>
+                </div>
+              </div>
+              {/* u17：加载文字 */}
+              <div className="flex flex-col items-center gap-1">
+                <div className="t-display text-sm tracking-[0.3em] text-neon-cyan">INITIALIZING</div>
+                <div className="t-mono text-[10px] text-white/40 tracking-widest">加载战术系统...</div>
+              </div>
+              {/* u17：进度条 */}
+              <div className="w-40 h-1 rounded-full bg-white/5 overflow-hidden">
+                <div className="h-full rounded-full bg-gradient-to-r from-neon-cyan to-neon-blue loading-bar" />
+              </div>
+            </div>
+            <style>{`
+              @keyframes loadingBar {
+                0% { width: 0; }
+                100% { width: 100%; }
+              }
+              .loading-bar {
+                animation: loadingBar 0.5s ease-out forwards;
+              }
+            `}</style>
+          </div>
+        )}
       </div>
     </div>
   );

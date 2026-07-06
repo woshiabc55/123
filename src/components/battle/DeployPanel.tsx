@@ -4,6 +4,7 @@ import { CLASS_COLORS, CLASS_LABELS } from "@/game/palette";
 import { useGameStore } from "@/store/useGameStore";
 import { cn } from "@/lib/utils";
 import { Hexagon, ChevronRight, PanelLeftClose, PanelLeftOpen } from "lucide-react";
+import IconBadge from "@/components/IconBadge";
 
 // ===== 部署面板：干员编队选择（v17 可折叠，移动端自适应） =====
 export default function DeployPanel() {
@@ -35,14 +36,15 @@ export default function DeployPanel() {
   }
 
   return (
-    <div className="glass-panel clip-corner w-64 max-w-[calc(100vw-24px)] p-3 flex flex-col gap-2 max-h-full overflow-hidden">
+    <div
+      className="glass-panel clip-corner w-64 max-w-[calc(100vw-24px)] p-3 flex flex-col gap-2 max-h-full overflow-hidden fade-in-up"
+      style={{ animationDuration: "0.4s" }}
+    >
       {/* 标题 */}
-      <div className="flex items-center justify-between border-b border-neon-cyan/15 pb-2">
+      <div className="panel-header justify-between">
         <div className="flex items-center gap-2">
-          <Hexagon className="w-3.5 h-3.5 text-neon-cyan" />
-          <span className="font-display font-bold text-xs tracking-[0.2em] text-neon-cyan">
-            DEPLOY
-          </span>
+          <IconBadge icon={Hexagon} color="#00d4ff" size="sm" shape="clip" />
+          <span className="section-title">DEPLOY</span>
         </div>
         <div className="flex items-center gap-1">
           <span className="font-mono text-[10px] text-white/40">COST</span>
@@ -71,16 +73,28 @@ export default function DeployPanel() {
               disabled={deployed || !affordable}
               onClick={() => selectOperatorForDeploy(selected ? null : op)}
               className={cn(
-                "group relative flex items-center gap-2 p-2 clip-corner-sm transition-all duration-200 text-left",
+                "group relative flex items-center gap-2 p-2 clip-corner-sm transition-all duration-200 text-left overflow-hidden",
                 selected
                   ? "bg-neon-cyan/20 ring-1 ring-neon-cyan shadow-glow"
                   : deployed
                   ? "bg-white/[0.02] opacity-40 cursor-not-allowed"
                   : affordable
-                  ? "bg-white/[0.03] hover:bg-neon-cyan/10 hover:ring-1 hover:ring-neon-cyan/40"
+                  ? "bg-white/[0.03] hover:bg-neon-cyan/10 hover:ring-1 hover:ring-neon-cyan/40 hover-lift"
                   : "bg-white/[0.02] opacity-40 cursor-not-allowed"
               )}
+              style={{ animation: `fadeInUp 0.4s ease-out ${idx * 0.05}s both` }}
             >
+              {/* u10：选中态左侧光带 */}
+              {selected && (
+                <span className="absolute left-0 top-0 bottom-0 w-[3px] overflow-hidden">
+                  <span className="absolute inset-0 bg-neon-cyan" />
+                  <span className="absolute inset-0 bg-gradient-to-b from-transparent via-white to-transparent deploy-selected-flow" />
+                </span>
+              )}
+              {/* u10：选中态底部光带 */}
+              {selected && (
+                <span className="absolute bottom-0 left-2 right-2 h-px bg-gradient-to-r from-transparent via-neon-cyan to-transparent" />
+              )}
               {/* 头像 */}
               <div
                 className="relative w-10 h-10 shrink-0 clip-corner-sm flex items-center justify-center overflow-hidden"
@@ -93,10 +107,10 @@ export default function DeployPanel() {
                   className="absolute inset-0 border clip-corner-sm"
                   style={{ borderColor: op.color + "60" }}
                 />
-                {/* v22：快捷键角标 */}
+                {/* v22：快捷键角标（u20 统一 .kbd 样式） */}
                 <span
-                  className="absolute bottom-0 right-0 px-0.5 text-[8px] font-mono font-bold bg-abyss-900/80"
-                  style={{ color: selected ? "#00d4ff" : "rgba(255,255,255,0.4)" }}
+                  className="absolute bottom-0 right-0 kbd"
+                  style={selected ? { color: "#00d4ff", borderColor: "rgba(0,212,255,0.5)" } : undefined}
                 >
                   {hotkey}
                 </span>
@@ -142,6 +156,16 @@ export default function DeployPanel() {
           <span>选择干员 → 点击可部署格</span>
         )}
       </div>
+
+      <style>{`
+        @keyframes deploySelectedFlow {
+          0% { transform: translateY(-100%); }
+          100% { transform: translateY(100%); }
+        }
+        .deploy-selected-flow {
+          animation: deploySelectedFlow 1.5s ease-in-out infinite;
+        }
+      `}</style>
     </div>
   );
 }

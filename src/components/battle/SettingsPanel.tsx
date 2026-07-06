@@ -26,8 +26,8 @@ export default function SettingsPanel() {
 
       {open && (
         <div className="absolute top-12 right-0 z-30 w-64 glass-panel clip-corner p-3 fade-in-up">
-          <div className="flex items-center justify-between mb-3 pb-2 border-b border-neon-cyan/15">
-            <span className="font-display text-xs tracking-[0.2em] text-neon-cyan">SETTINGS</span>
+          <div className="panel-header justify-between mb-3">
+            <span className="section-title">SETTINGS</span>
             <button
               onClick={() => setOpen(false)}
               className="text-white/40 hover:text-white/80 transition-colors"

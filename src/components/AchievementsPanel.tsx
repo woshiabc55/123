@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Trophy, Skull, Swords, Crown, ShieldCheck, Star } from "lucide-react";
+import IconBadge from "@/components/IconBadge";
 import { useGameStore } from "@/store/useGameStore";
 
 // v20：成就统计面板 —— 持久化累计战绩 + 单局成就
@@ -132,12 +133,12 @@ export default function AchievementsPanel() {
   return (
     <section className="mt-12">
       <div className="flex items-center gap-3 mb-4">
-        <Trophy className="w-5 h-5 text-neon-gold" />
-        <h2 className="font-display font-bold text-xl text-white tracking-wider">指挥官战绩</h2>
-        <span className="font-mono text-[10px] text-white/40 tracking-widest">
+        <IconBadge icon={Trophy} color="#ffd166" size="sm" shape="circle" />
+        <h2 className="t-display font-bold text-xl text-white tracking-wider">指挥官战绩</h2>
+        <span className="t-mono text-[10px] text-white/40 tracking-widest">
           COMMANDER STATS
         </span>
-        <span className="ml-auto font-mono text-xs text-neon-gold">
+        <span className="ml-auto t-mono text-xs text-neon-gold">
           {unlockedCount} / {ACHIEVEMENTS.length} 成就
         </span>
       </div>

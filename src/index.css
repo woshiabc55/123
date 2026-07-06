@@ -12,6 +12,61 @@
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+
+  /* u1：设计令牌 —— 色彩 */
+  --color-bg-deep: #05070f;
+  --color-bg-base: #0a0e1a;
+  --color-bg-elev: #0f1626;
+  --color-bg-elev2: #16203a;
+  --color-line: #1e2c4d;
+  --color-text: #e8eef9;
+  --color-text-dim: rgba(232, 238, 249, 0.55);
+  --color-text-faint: rgba(232, 238, 249, 0.3);
+
+  --neon-cyan: #00d4ff;
+  --neon-blue: #2e7fff;
+  --neon-magenta: #ff2e63;
+  --neon-gold: #ffd166;
+  --neon-violet: #8b5cf6;
+  --neon-jade: #22d3a6;
+
+  /* u1：设计令牌 —— 间距（4px 基准） */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 20px;
+  --sp-6: 24px;
+  --sp-8: 32px;
+  --sp-10: 40px;
+  --sp-12: 48px;
+
+  /* u1：设计令牌 —— 圆角 */
+  --r-sm: 4px;
+  --r-md: 8px;
+  --r-lg: 12px;
+  --r-xl: 16px;
+
+  /* u1：设计令牌 —— 阴影层级 */
+  --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-2: 0 4px 12px rgba(0, 0, 0, 0.5);
+  --shadow-3: 0 8px 32px rgba(0, 0, 0, 0.6);
+  --shadow-4: 0 16px 48px rgba(0, 0, 0, 0.7);
+  --shadow-glow-cyan: 0 0 20px rgba(0, 212, 255, 0.35), 0 0 40px rgba(0, 212, 255, 0.15);
+  --shadow-glow-gold: 0 0 20px rgba(255, 209, 102, 0.35), 0 0 40px rgba(255, 209, 102, 0.15);
+  --shadow-glow-magenta: 0 0 20px rgba(255, 46, 99, 0.35), 0 0 40px rgba(255, 46, 99, 0.15);
+
+  /* u1：设计令牌 —— 玻璃面板 */
+  --glass-bg: linear-gradient(135deg, rgba(15, 22, 38, 0.85) 0%, rgba(10, 14, 26, 0.7) 100%);
+  --glass-blur: blur(12px) saturate(140%);
+  --glass-border: 1px solid rgba(0, 212, 255, 0.18);
+
+  /* u1：动效曲线 */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --dur-fast: 0.15s;
+  --dur-base: 0.25s;
+  --dur-slow: 0.4s;
 }
 
 html,
@@ -242,4 +297,451 @@ button:focus-visible {
 @keyframes readyPulse {
   0%, 100% { box-shadow: 0 0 8px rgba(255, 209, 102, 0.4); }
   50% { box-shadow: 0 0 20px rgba(255, 209, 102, 0.8); }
+}
+
+/* ========================================
+   u2：字体层级体系
+   ======================================== */
+.t-display {
+  font-family: "Orbitron", "Rajdhani", system-ui, sans-serif;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  line-height: 1.1;
+}
+.t-display-xl {
+  font-family: "Orbitron", "Rajdhani", system-ui, sans-serif;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  line-height: 1;
+  text-shadow: 0 2px 16px rgba(0, 212, 255, 0.25);
+}
+.t-tech {
+  font-family: "Rajdhani", "Orbitron", system-ui, sans-serif;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+.t-mono {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  letter-spacing: 0.05em;
+}
+.t-label {
+  font-family: "Rajdhani", system-ui, sans-serif;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  font-size: 10px;
+}
+.t-eyebrow {
+  font-family: "JetBrains Mono", monospace;
+  font-weight: 500;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  font-size: 9px;
+  color: var(--color-text-faint);
+}
+
+/* ========================================
+   u3：玻璃面板深度系统
+   ======================================== */
+.glass-panel {
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border: var(--glass-border);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    inset 0 0 0 1px rgba(0, 212, 255, 0.04),
+    inset 0 0 32px rgba(0, 212, 255, 0.05),
+    0 8px 32px rgba(0, 0, 0, 0.6),
+    0 1px 0 rgba(0, 212, 255, 0.08);
+  position: relative;
+}
+/* u3：玻璃面板顶部高光线 */
+.glass-panel::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 12px;
+  right: 12px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(0, 212, 255, 0.5), transparent);
+  pointer-events: none;
+}
+
+.glass-panel-elev {
+  background: linear-gradient(135deg, rgba(22, 32, 58, 0.9) 0%, rgba(15, 22, 38, 0.8) 100%);
+  backdrop-filter: blur(16px) saturate(150%);
+  -webkit-backdrop-filter: blur(16px) saturate(150%);
+  border: 1px solid rgba(0, 212, 255, 0.22);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    inset 0 0 40px rgba(0, 212, 255, 0.06),
+    0 12px 40px rgba(0, 0, 0, 0.7),
+    0 0 0 1px rgba(0, 0, 0, 0.3);
+}
+
+.glass-panel-magenta {
+  border-color: rgba(255, 46, 99, 0.28);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    inset 0 0 32px rgba(255, 46, 99, 0.08),
+    0 8px 32px rgba(0, 0, 0, 0.6);
+}
+
+/* u3：内嵌凹陷面板 */
+.glass-inset {
+  background: rgba(5, 7, 15, 0.5);
+  border: 1px solid rgba(0, 212, 255, 0.1);
+  box-shadow:
+    inset 0 2px 8px rgba(0, 0, 0, 0.6),
+    inset 0 0 0 1px rgba(0, 0, 0, 0.3);
+}
+
+/* ========================================
+   u4：按钮系统
+   ======================================== */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-2);
+  font-family: "Rajdhani", system-ui, sans-serif;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  padding: var(--sp-2) var(--sp-4);
+  border-radius: var(--r-sm);
+  transition: all var(--dur-base) var(--ease-out-expo);
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+  user-select: none;
+}
+.btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* u4：主按钮（青色发光） */
+.btn-primary {
+  background: linear-gradient(135deg, rgba(0, 212, 255, 0.25), rgba(0, 212, 255, 0.1));
+  border: 1px solid rgba(0, 212, 255, 0.6);
+  color: var(--neon-cyan);
+  box-shadow: 0 0 16px rgba(0, 212, 255, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+.btn-primary:not(:disabled):hover {
+  background: linear-gradient(135deg, rgba(0, 212, 255, 0.4), rgba(0, 212, 255, 0.2));
+  box-shadow: 0 0 24px rgba(0, 212, 255, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.15);
+  transform: translateY(-1px);
+}
+
+/* u4：金色按钮 */
+.btn-gold {
+  background: linear-gradient(135deg, rgba(255, 209, 102, 0.25), rgba(255, 209, 102, 0.1));
+  border: 1px solid rgba(255, 209, 102, 0.6);
+  color: var(--neon-gold);
+  box-shadow: 0 0 16px rgba(255, 209, 102, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+.btn-gold:not(:disabled):hover {
+  background: linear-gradient(135deg, rgba(255, 209, 102, 0.4), rgba(255, 209, 102, 0.2));
+  box-shadow: 0 0 24px rgba(255, 209, 102, 0.5);
+  transform: translateY(-1px);
+}
+
+/* u4：幽灵按钮 */
+.btn-ghost {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: rgba(232, 238, 249, 0.7);
+}
+.btn-ghost:not(:disabled):hover {
+  background: rgba(0, 212, 255, 0.08);
+  border-color: rgba(0, 212, 255, 0.4);
+  color: var(--neon-cyan);
+}
+
+/* u4：危险按钮 */
+.btn-danger {
+  background: linear-gradient(135deg, rgba(255, 46, 99, 0.25), rgba(255, 46, 99, 0.1));
+  border: 1px solid rgba(255, 46, 99, 0.6);
+  color: var(--neon-magenta);
+  box-shadow: 0 0 16px rgba(255, 46, 99, 0.25);
+}
+.btn-danger:not(:disabled):hover {
+  background: linear-gradient(135deg, rgba(255, 46, 99, 0.4), rgba(255, 46, 99, 0.2));
+  box-shadow: 0 0 24px rgba(255, 46, 99, 0.5);
+  transform: translateY(-1px);
+}
+
+/* u4：按钮尺寸 */
+.btn-sm { padding: var(--sp-1) var(--sp-3); font-size: 11px; }
+.btn-md { padding: var(--sp-2) var(--sp-4); font-size: 13px; }
+.btn-lg { padding: var(--sp-3) var(--sp-6); font-size: 15px; }
+
+/* u4：按钮扫光特效 */
+.btn-shine::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -150%;
+  width: 80%;
+  height: 100%;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+  transform: skewX(-20deg);
+  transition: left 0.6s var(--ease-out-expo);
+}
+.btn-shine:not(:disabled):hover::after {
+  left: 150%;
+}
+
+/* ========================================
+   u5：卡片 3D tilt + 光晕跟随
+   ======================================== */
+.tilt-card {
+  transform-style: preserve-3d;
+  transition: transform 0.3s var(--ease-out-expo);
+  position: relative;
+}
+.tilt-card-inner {
+  transform: translateZ(30px);
+  transition: transform 0.3s var(--ease-out-expo);
+}
+
+/* u5：光晕跟随（鼠标位置高光） */
+.glow-follow {
+  position: relative;
+  overflow: hidden;
+}
+.glow-follow::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    circle 200px at var(--mx, 50%) var(--my, 50%),
+    rgba(0, 212, 255, 0.15),
+    transparent 60%
+  );
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+}
+.glow-follow:hover::before {
+  opacity: 1;
+}
+
+/* u5：卡片悬浮抬升 */
+.hover-lift {
+  transition: transform var(--dur-base) var(--ease-out-expo),
+              box-shadow var(--dur-base) var(--ease-out-expo);
+}
+.hover-lift:hover {
+  transform: translateY(-3px);
+}
+
+/* u5：稀有度边框光（金） */
+.rarity-gold {
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 209, 102, 0.4),
+    0 0 24px rgba(255, 209, 102, 0.2);
+}
+.rarity-magenta {
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 46, 99, 0.4),
+    0 0 24px rgba(255, 46, 99, 0.2);
+}
+.rarity-cyan {
+  box-shadow:
+    inset 0 0 0 1px rgba(0, 212, 255, 0.4),
+    0 0 24px rgba(0, 212, 255, 0.2);
+}
+
+/* ========================================
+   u18：微交互系统
+   ======================================== */
+/* u18：涟漪点击效果（JS 注入 --rx/--ry） */
+.ripple {
+  position: relative;
+  overflow: hidden;
+}
+.ripple::after {
+  content: "";
+  position: absolute;
+  left: var(--rx, 50%);
+  top: var(--ry, 50%);
+  width: 0;
+  height: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.3), transparent 70%);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  transition: width 0.5s ease-out, height 0.5s ease-out, opacity 0.5s ease-out;
+  opacity: 0;
+}
+.ripple:active::after {
+  width: 300px;
+  height: 300px;
+  opacity: 1;
+  transition: width 0s, height 0s, opacity 0s;
+}
+
+/* u18：边框扫光（hover 时一道光扫过边框） */
+.border-sweep {
+  position: relative;
+}
+.border-sweep::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(
+    var(--sweep-angle, 90deg),
+    transparent 0%,
+    transparent 30%,
+    rgba(0, 212, 255, 0.6) 50%,
+    transparent 70%,
+    transparent 100%
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+}
+.border-sweep:hover::before {
+  opacity: 1;
+  animation: borderSweep 1.5s linear infinite;
+}
+@keyframes borderSweep {
+  0% { background-position: -100% 0; }
+  100% { background-position: 200% 0; }
+}
+
+/* u18：内容渐显（滚动进入视图） */
+.reveal {
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity 0.6s var(--ease-out-expo), transform 0.6s var(--ease-out-expo);
+}
+.reveal.reveal-in {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* u18：科技角点装饰（四角小方块） */
+.tech-corners {
+  position: relative;
+}
+.tech-corners::before,
+.tech-corners::after {
+  content: "";
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  border-color: rgba(0, 212, 255, 0.5);
+  pointer-events: none;
+}
+.tech-corners::before {
+  top: 0;
+  left: 0;
+  border-top: 1px solid;
+  border-left: 1px solid;
+}
+.tech-corners::after {
+  bottom: 0;
+  right: 0;
+  border-bottom: 1px solid;
+  border-right: 1px solid;
+}
+
+/* u18：发光下划线（hover 展开） */
+.glow-underline {
+  position: relative;
+}
+.glow-underline::after {
+  content: "";
+  position: absolute;
+  bottom: -2px;
+  left: 50%;
+  width: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--neon-cyan), transparent);
+  transition: width 0.3s var(--ease-out-expo), left 0.3s var(--ease-out-expo);
+}
+.glow-underline:hover::after {
+  width: 100%;
+  left: 0;
+}
+
+/* ========================================
+   u20：最终视觉统一打磨 —— 间距/对齐/色平衡
+   ======================================== */
+
+/* u20：统一面板标题栏 —— 一致的底部边线 + 内边距 */
+.panel-header {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  padding-bottom: var(--sp-2);
+  border-bottom: 1px solid rgba(0, 212, 255, 0.15);
+  position: relative;
+}
+/* u20：标题栏底部流光（统一所有面板顶部分隔线视觉） */
+.panel-header::after {
+  content: "";
+  position: absolute;
+  bottom: -1px;
+  left: 0;
+  width: 32px;
+  height: 1px;
+  background: linear-gradient(90deg, var(--neon-cyan), transparent);
+  opacity: 0.7;
+}
+
+/* u20：统一区块小标题 —— 字体/字重/字距/色 */
+.section-title {
+  font-family: "Orbitron", "Rajdhani", system-ui, sans-serif;
+  font-weight: 700;
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  color: var(--neon-cyan);
+  text-transform: uppercase;
+  line-height: 1;
+}
+
+/* u20：键盘按键徽章 —— 统一快捷键视觉 */
+.kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 14px;
+  height: 14px;
+  padding: 0 3px;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 8px;
+  font-weight: 700;
+  line-height: 1;
+  color: rgba(255, 255, 255, 0.45);
+  background: rgba(5, 7, 15, 0.8);
+  border: 1px solid rgba(0, 212, 255, 0.2);
+  border-radius: 3px;
+  box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.4);
+}
+
+/* u20：统一水平分隔线 —— 面板内分区 */
+.divider {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(0, 212, 255, 0.2), transparent);
+  border: 0;
+}
+
+/* u20：文字选中色 —— 品牌青色 */
+::selection {
+  background: rgba(0, 212, 255, 0.3);
+  color: #ffffff;
+}
+
+/* u20：统一滚动条轨道预留宽度，避免内容跳动 */
+* {
+  scrollbar-gutter: stable;
 }
