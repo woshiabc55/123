@@ -47,6 +47,7 @@ export class ParticlePool {
 
   private acquire(
     textureKey: string,
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     _config: Partial<Phaser.Types.GameObjects.Particles.ParticleEmitterConfig>
   ): PoolEntry {
     let arr = this.pools.get(textureKey);

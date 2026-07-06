@@ -5,6 +5,7 @@ import Battle from "@/pages/Battle";
 import Archive from "@/pages/Archive";
 import Replay from "@/pages/Replay";
 import Nav from "@/components/Nav";
+import ErrorBoundary from "@/components/ErrorBoundary";
 import { useGameStore } from "@/store/useGameStore";
 
 // v21：视觉风格滤镜映射
@@ -34,28 +35,30 @@ export default function App() {
   }, [theme]);
 
   return (
-    <Router>
-      <Routes>
-        <Route path="/" element={<Home />} />
-        <Route path="/battle" element={<Battle />} />
-        <Route
-          path="/archive"
-          element={
-            <WithNav>
-              <Archive />
-            </WithNav>
-          }
-        />
-        <Route
-          path="/replay"
-          element={
-            <WithNav>
-              <Replay />
-            </WithNav>
-          }
-        />
-        <Route path="*" element={<Navigate to="/" replace />} />
-      </Routes>
-    </Router>
+    <ErrorBoundary>
+      <Router>
+        <Routes>
+          <Route path="/" element={<Home />} />
+          <Route path="/battle" element={<Battle />} />
+          <Route
+            path="/archive"
+            element={
+              <WithNav>
+                <Archive />
+              </WithNav>
+            }
+          />
+          <Route
+            path="/replay"
+            element={
+              <WithNav>
+                <Replay />
+              </WithNav>
+            }
+          />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </Router>
+    </ErrorBoundary>
   );
 }

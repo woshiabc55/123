@@ -18,19 +18,21 @@ export default function OperatorPortrait({
 }: OperatorPortraitProps) {
   const { color, accent, codenameEn, rarity } = operator;
 
-  // 粒子环位置（按索引稳定分布）
-  const particles = useMemo(() => {
-    return Array.from({ length: 8 }, (_, i) => {
-      const angle = (i / 8) * Math.PI * 2 + 0.3;
-      const radius = 32 + (i % 3) * 5;
-      return {
-        x: 50 + Math.cos(angle) * radius,
-        y: 50 + Math.sin(angle) * radius,
-        size: 3 + (i % 3),
-        delay: (i * 0.4) % 3,
-      };
-    });
-  }, [operator.id]);
+  // 粒子环位置（按索引稳定分布，与 operator 无关）
+  const particles = useMemo(
+    () =>
+      Array.from({ length: 8 }, (_, i) => {
+        const angle = (i / 8) * Math.PI * 2 + 0.3;
+        const radius = 32 + (i % 3) * 5;
+        return {
+          x: 50 + Math.cos(angle) * radius,
+          y: 50 + Math.sin(angle) * radius,
+          size: 3 + (i % 3),
+          delay: (i * 0.4) % 3,
+        };
+      }),
+    []
+  );
 
   const rarityColor = rarity === 6 ? "#ffd166" : rarity === 5 ? "#ff2e63" : "#00d4ff";
 

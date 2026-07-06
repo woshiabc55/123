@@ -109,7 +109,11 @@ export class BattleScene extends Phaser.Scene {
         });
       }
       if (s.battlePaused !== prev.battlePaused) {
-        s.battlePaused ? this.scene.pause() : this.scene.resume();
+        if (s.battlePaused) {
+          this.scene.pause();
+        } else {
+          this.scene.resume();
+        }
       }
       if (s.battleSpeed !== prev.battleSpeed) {
         this.time.timeScale = s.battleSpeed;
@@ -290,6 +294,7 @@ export class BattleScene extends Phaser.Scene {
         duration: 4000,
         delay: (i * 4000) / flowCount,
         ease: "Linear",
+        // eslint-disable-next-line @typescript-eslint/no-unused-vars
         onUpdate: (_t) => {
           const progress = (tween.elapsed / tween.totalDuration) % 1;
           const segFloat = progress * segCount;

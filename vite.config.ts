@@ -15,7 +15,6 @@ export default defineConfig({
           phaser: ['phaser'],
           react: ['react', 'react-dom', 'react-router-dom'],
           icons: ['lucide-react'],
-          gsap: ['gsap'],
         },
       },
     },

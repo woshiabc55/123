@@ -94,6 +94,7 @@ export default function HUD() {
         <button
           onClick={togglePause}
           disabled={!!battleEnded}
+          aria-label={battlePaused ? "继续" : "暂停"}
           className={cn(
             "w-8 h-8 flex items-center justify-center clip-corner-sm transition-all",
             battlePaused
@@ -126,6 +127,7 @@ export default function HUD() {
           onClick={() => window.location.reload()}
           className="w-8 h-8 flex items-center justify-center clip-corner-sm bg-white/[0.04] text-white/60 hover:bg-neon-magenta/15 hover:text-neon-magenta transition-all hover-lift"
           title="重启战斗"
+          aria-label="重启战斗"
         >
           <RotateCcw className="w-3.5 h-3.5" />
         </button>

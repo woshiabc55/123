@@ -22,6 +22,8 @@ export default function SettingsPanel() {
             : "bg-white/[0.04] text-white/60 hover:bg-neon-cyan/15 hover:text-neon-cyan"
         )}
         title="设置"
+        aria-label="打开设置"
+        aria-expanded={open}
       >
         <Settings size={16} className={open ? "animate-spin-slow" : ""} />
       </button>

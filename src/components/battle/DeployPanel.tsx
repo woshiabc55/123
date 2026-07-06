@@ -32,6 +32,7 @@ export default function DeployPanel() {
         onClick={() => setCollapsed(false)}
         className="glass-panel clip-corner-sm flex flex-col items-center gap-1 px-2 py-3 hover:bg-neon-cyan/10 transition-colors"
         title="展开部署面板"
+        aria-label="展开部署面板"
       >
         <PanelLeftOpen className="w-4 h-4 text-neon-cyan" />
         <span className="font-display text-[9px] tracking-widest text-neon-cyan">DEPLOY</span>
@@ -58,6 +59,7 @@ export default function DeployPanel() {
             onClick={() => setCollapsed(true)}
             className="ml-1 p-0.5 rounded hover:bg-white/10 transition-colors"
             title="折叠面板"
+            aria-label="折叠部署面板"
           >
             <PanelLeftClose className="w-3.5 h-3.5 text-white/50" />
           </button>
