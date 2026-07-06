@@ -1,8 +1,9 @@
-import { Plus, Zap, Waves, Skull, Target } from "lucide-react";
+import { Plus, Zap, Waves, Skull, Target, Activity } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import type { ReplayEvent } from "./ReplayTimeline";
 import { getOperatorById } from "@/game/data/operators";
 import { cn } from "@/lib/utils";
+import IconBadge from "@/components/IconBadge";
 
 interface EventLogProps {
   events: ReplayEvent[];
@@ -50,11 +51,12 @@ export default function EventLog({ events, currentTime }: EventLogProps) {
 
   return (
     <div className="glass-panel clip-corner flex h-full flex-col overflow-hidden">
-      {/* 标题栏 */}
-      <div className="flex items-center gap-2 border-b border-neon-cyan/15 px-3 py-2">
-        <span className="h-1.5 w-1.5 animate-pulse-glow rounded-full bg-neon-cyan" />
-        <h3 className="font-display text-xs tracking-[0.2em] text-white/80">EVENT LOG</h3>
+      {/* u26：标题栏统一 panel-header */}
+      <div className="panel-header px-3 py-2">
+        <IconBadge icon={Activity} color="#00d4ff" size="sm" shape="clip" glow={false} />
+        <span className="section-title">EVENT LOG</span>
         <span className="font-tech text-[10px] text-white/40">/ 事件日志</span>
+        <span className="ml-auto h-1.5 w-1.5 animate-pulse-glow rounded-full bg-neon-cyan" />
       </div>
 
       {/* 列表 */}
@@ -73,12 +75,13 @@ export default function EventLog({ events, currentTime }: EventLogProps) {
             <div
               key={i}
               className={cn(
-                "relative clip-corner-sm flex items-start gap-2 pl-3 pr-2 py-1.5 transition-all overflow-hidden",
+                "relative clip-corner-sm flex items-start gap-2 pl-3 pr-2 py-1.5 transition-all overflow-hidden hover-lift",
                 isLive ? "animate-pulse-glow" : "bg-white/[0.03] hover:bg-white/[0.06]"
               )}
               style={{
                 background: isLive ? `${e.color}1a` : undefined,
                 boxShadow: isLive ? `0 0 12px ${e.color}40` : undefined,
+                animation: `eventLogIn 0.3s ease-out ${Math.min(i, 4) * 0.04}s both`,
               }}
             >
               {/* 左侧类型色条 */}
@@ -90,12 +93,12 @@ export default function EventLog({ events, currentTime }: EventLogProps) {
                 }}
               />
 
-              {/* 干员头像方块 */}
+              {/* u26：干员头像方块 / 图标用统一容器 */}
               {op ? (
                 <div
                   className="flex h-5 w-5 shrink-0 items-center justify-center rounded font-display text-[10px] font-bold"
                   style={{
-                    background: `${op.color}22`,
+                    background: `linear-gradient(135deg, ${op.color}30, ${op.color}10)`,
                     color: op.color,
                     border: `1px solid ${op.color}66`,
                   }}
@@ -103,7 +106,16 @@ export default function EventLog({ events, currentTime }: EventLogProps) {
                   {op.codename.charAt(0)}
                 </div>
               ) : (
-                <Icon size={14} className="mt-0.5 shrink-0" style={{ color: e.color }} />
+                <div
+                  className="flex h-5 w-5 shrink-0 items-center justify-center rounded"
+                  style={{
+                    background: `${e.color}18`,
+                    color: e.color,
+                    border: `1px solid ${e.color}44`,
+                  }}
+                >
+                  <Icon size={12} />
+                </div>
               )}
 
               <div className="min-w-0 flex-1">
@@ -163,6 +175,10 @@ export default function EventLog({ events, currentTime }: EventLogProps) {
         @keyframes livePulse {
           0%, 100% { opacity: 1; transform: scale(1); }
           50% { opacity: 0.4; transform: scale(1.4); }
+        }
+        @keyframes eventLogIn {
+          from { opacity: 0; transform: translateX(-6px); }
+          to { opacity: 1; transform: translateX(0); }
         }
       `}</style>
     </div>

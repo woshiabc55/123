@@ -9,6 +9,7 @@ import OperatorPortrait from "@/components/OperatorPortrait";
 import SkillCard from "@/components/SkillCard";
 import SkillPreview from "@/components/SkillPreview";
 import RadarChart from "@/components/RadarChart";
+import IconBadge from "@/components/IconBadge";
 import { cn } from "@/lib/utils";
 
 // 干员档案页：顶部选择器 + 三栏布局（信息 / 立绘 / 技能）
@@ -241,28 +242,36 @@ function StatBars({ operator }: { operator: OperatorConfig }) {
       <div className="font-display text-[10px] tracking-[0.3em] text-white/40">
         ATTRIBUTES / 属性
       </div>
-      {STAT_META.map((meta) => {
+      {STAT_META.map((meta, idx) => {
         const val = operator.stats[meta.key];
         const ratio = Math.min(1, val / meta.max);
-        const Icon = meta.icon;
         return (
-          <div key={meta.key} className="flex items-center gap-2">
-            <Icon size={12} className="text-white/40 shrink-0" />
+          <div key={meta.key} className="flex items-center gap-2 group">
+            {/* u30：属性图标用 IconBadge 统一 */}
+            <IconBadge icon={meta.icon} color={operator.color} size="sm" shape="clip" glow={false} className="shrink-0 group-hover:scale-110 transition-transform" />
             <span className="w-8 font-tech text-[10px] text-white/50">{meta.label}</span>
-            <div className="relative flex-1 h-2 rounded-full bg-white/5 overflow-hidden">
+            {/* u30：属性条 + 流光叠层 */}
+            <div className="relative flex-1 h-2 rounded-full bg-white/5 overflow-hidden glass-inset">
               <div
-                className="absolute inset-y-0 left-0 rounded-full"
+                className="absolute inset-y-0 left-0 rounded-full overflow-hidden"
                 style={{
                   width: `${ratio * 100}%`,
                   background: `linear-gradient(90deg, ${operator.color}aa, ${operator.accent})`,
                   boxShadow: `0 0 8px ${operator.color}80`,
                   animation: "statGrow 0.6s ease-out both",
+                  animationDelay: `${idx * 0.06}s`,
                 }}
-              />
+              >
+                {/* u30：进度条流光 */}
+                <div
+                  className="absolute inset-0 stat-bar-flow"
+                  style={{ background: "linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent)" }}
+                />
+              </div>
             </div>
             <span
               className="w-12 text-right font-mono text-[11px] font-bold"
-              style={{ color: operator.color }}
+              style={{ color: operator.color, textShadow: `0 0 6px ${operator.color}60` }}
             >
               {val}
             </span>
@@ -273,6 +282,11 @@ function StatBars({ operator }: { operator: OperatorConfig }) {
         @keyframes statGrow {
           from { width: 0 !important; }
         }
+        @keyframes statBarFlow {
+          0% { transform: translateX(-100%); }
+          100% { transform: translateX(100%); }
+        }
+        .stat-bar-flow { animation: statBarFlow 2.5s ease-in-out infinite; }
       `}</style>
     </div>
   );

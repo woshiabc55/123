@@ -1,12 +1,13 @@
 import { useEffect, useMemo, useState } from "react";
 import type { CSSProperties } from "react";
-import { ArrowLeft, Maximize, Volume2 } from "lucide-react";
+import { ArrowLeft, Maximize, Volume2, Radio, Film } from "lucide-react";
 import { Link } from "react-router-dom";
 import { OPERATORS, getOperatorById } from "@/game/data/operators";
 import type { OperatorConfig } from "@/game/types";
 import ReplayTimeline, { type ReplayEvent } from "@/components/replay/ReplayTimeline";
 import MultiAnglePreview from "@/components/replay/MultiAnglePreview";
 import EventLog from "@/components/replay/EventLog";
+import IconBadge from "@/components/IconBadge";
 import { cn } from "@/lib/utils";
 
 // 回放总时长（秒）
@@ -122,7 +123,7 @@ function MainStage({ operators, currentTime, activeSkill, activeAngle }: MainSta
       </div>
 
       {/* 左上：机位标签 */}
-      <div className="absolute left-3 top-3 z-10 flex items-center gap-2 glass-panel clip-corner-sm px-3 py-1.5">
+      <div className="absolute left-3 top-3 z-10 flex items-center gap-2 glass-panel clip-corner-sm px-3 py-1.5 tech-corners">
         <span className="h-1.5 w-1.5 animate-pulse-glow rounded-full bg-neon-cyan" />
         <span className="font-display text-xs tracking-widest text-white/80">CAM-0{activeAngle + 1}</span>
         <span className="font-tech text-[10px] text-white/50">{ANGLE_LABELS[activeAngle]}</span>
@@ -130,14 +131,24 @@ function MainStage({ operators, currentTime, activeSkill, activeAngle }: MainSta
 
       {/* 右上：当前时间 */}
       <div className="absolute right-3 top-3 z-10 glass-panel clip-corner-sm px-3 py-1.5 text-right">
-        <div className="font-mono text-sm text-neon-cyan">{fmt(currentTime)}</div>
+        <div className="font-mono text-sm text-neon-cyan" style={{ textShadow: "0 0 8px rgba(0,212,255,0.5)" }}>{fmt(currentTime)}</div>
         <div className="font-mono text-[9px] text-white/40">/ {fmt(DURATION)}</div>
       </div>
 
-      {/* 左下：战斗信息 */}
-      <div className="absolute bottom-3 left-3 z-10 space-y-0.5 font-mono text-[10px] text-white/40">
-        <div>STAGE: 残烬走廊-01</div>
-        <div>OPERATORS: {operators.length} | ENEMIES: 6</div>
+      {/* 左下：战斗信息 —— u27 glass-inset + IconBadge */}
+      <div className="absolute bottom-3 left-3 z-10 flex flex-col gap-1.5">
+        <div className="glass-inset clip-corner-sm px-3 py-1.5 flex items-center gap-2">
+          <IconBadge icon={Film} color="#00d4ff" size="sm" shape="clip" glow={false} />
+          <div className="font-mono text-[10px] text-white/50">
+            <span className="text-white/40">STAGE</span> <span className="text-neon-cyan">残烬走廊-01</span>
+          </div>
+        </div>
+        <div className="glass-inset clip-corner-sm px-3 py-1.5 flex items-center gap-2">
+          <IconBadge icon={Radio} color="#ff2e63" size="sm" shape="clip" glow={false} />
+          <div className="font-mono text-[10px] text-white/50">
+            <span className="text-neon-cyan">{operators.length}</span> OPS <span className="text-white/30">|</span> <span className="text-neon-magenta">6</span> ENEMIES
+          </div>
+        </div>
       </div>
 
       {/* 中央技能演出 */}
@@ -237,7 +248,7 @@ export default function Replay() {
         <header className="glass-panel clip-corner-sm relative mx-3 mt-3 flex items-center gap-4 px-4 py-2 [animation:replayFadeDown_0.5s_ease-out_both]">
           <Link
             to="/battle"
-            className="clip-corner-sm flex items-center gap-1.5 bg-white/5 px-3 py-1.5 font-tech text-sm text-white/70 transition hover:bg-neon-cyan/15 hover:text-neon-cyan"
+            className="btn btn-ghost btn-sm clip-corner-sm"
           >
             <ArrowLeft size={16} />
             <span>返回</span>
@@ -249,16 +260,16 @@ export default function Replay() {
           </div>
           <div className="h-6 w-px bg-neon-cyan/30" />
           <div className="flex items-center gap-2">
-            <span className="font-mono text-[10px] text-neon-cyan">STAGE</span>
+            <span className="t-label text-neon-cyan/70">STAGE</span>
             <span className="font-display text-sm text-white">残烬走廊 · STAGE-01</span>
           </div>
           <div className="ml-auto flex items-center gap-2">
-            <span className="font-mono text-[10px] text-white/40">REC</span>
+            <span className="t-mono text-[10px] text-white/40">REC</span>
             <span className="h-2 w-2 animate-pulse-glow rounded-full bg-neon-magenta" />
-            <button className="ml-1 rounded p-1.5 text-white/60 transition hover:bg-white/10 hover:text-white">
+            <button className="ml-1 btn btn-ghost btn-sm clip-corner-sm" aria-label="音量">
               <Volume2 size={14} />
             </button>
-            <button className="rounded p-1.5 text-white/60 transition hover:bg-white/10 hover:text-white">
+            <button className="btn btn-ghost btn-sm clip-corner-sm" aria-label="全屏">
               <Maximize size={14} />
             </button>
           </div>

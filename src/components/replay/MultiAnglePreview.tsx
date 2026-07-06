@@ -1,6 +1,7 @@
 import { Grid, Box, ZoomIn, Orbit } from "lucide-react";
 import type { OperatorConfig } from "@/game/types";
 import { cn } from "@/lib/utils";
+import IconBadge from "@/components/IconBadge";
 
 interface MultiAnglePreviewProps {
   operators: OperatorConfig[];
@@ -95,15 +96,21 @@ export default function MultiAnglePreview({
             key={cam.id}
             onClick={() => onSelectAngle(i)}
             className={cn(
-              "glass-panel clip-corner-sm relative h-[140px] overflow-hidden transition-all",
+              "glass-panel clip-corner-sm relative h-[140px] overflow-hidden transition-all tech-corners border-sweep hover-lift",
               isActive ? "shadow-glow" : "hover:border-neon-cyan/40"
             )}
             style={isActive ? { borderColor: "rgba(0,212,255,0.65)" } : undefined}
           >
-            {/* 顶部标签栏 */}
+            {/* u28：顶部标签栏 + IconBadge */}
             <div className="absolute left-0 right-0 top-0 z-10 flex items-center justify-between bg-gradient-to-b from-black/70 to-transparent px-2 py-1">
               <div className="flex items-center gap-1.5">
-                <Icon size={12} className={isActive ? "text-neon-cyan" : "text-white/60"} />
+                <IconBadge
+                  icon={Icon}
+                  color={isActive ? "#00d4ff" : "#888888"}
+                  size="sm"
+                  shape="clip"
+                  glow={isActive}
+                />
                 <span className="font-display text-[10px] tracking-widest text-white/75">{cam.id}</span>
               </div>
               {isActive && (

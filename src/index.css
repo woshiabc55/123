@@ -133,6 +133,29 @@ body,
     0 8px 32px rgba(0, 0, 0, 0.6);
 }
 
+/* u35：补全玻璃面板色彩变体 */
+.glass-panel-violet {
+  border-color: rgba(139, 92, 246, 0.28);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.04),
+    inset 0 0 24px rgba(139, 92, 246, 0.08),
+    0 8px 32px rgba(0, 0, 0, 0.6);
+}
+.glass-panel-gold {
+  border-color: rgba(255, 209, 102, 0.28);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.04),
+    inset 0 0 24px rgba(255, 209, 102, 0.08),
+    0 8px 32px rgba(0, 0, 0, 0.6);
+}
+.glass-panel-jade {
+  border-color: rgba(34, 211, 166, 0.28);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.04),
+    inset 0 0 24px rgba(34, 211, 166, 0.08),
+    0 8px 32px rgba(0, 0, 0, 0.6);
+}
+
 /* ===== 切角科技按钮 ===== */
 .clip-corner {
   clip-path: polygon(
@@ -179,20 +202,32 @@ body,
   mix-blend-mode: screen;
 }
 
-/* ===== 自定义滚动条 ===== */
+/* ===== u33：自定义滚动条 —— 含 Firefox 支持 + 轨道预留 ===== */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(0, 212, 255, 0.35) rgba(0, 212, 255, 0.04);
+  scrollbar-gutter: stable;
+}
 ::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: 8px;
+  height: 8px;
 }
 ::-webkit-scrollbar-track {
   background: rgba(0, 212, 255, 0.04);
+  border-radius: 4px;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(0, 212, 255, 0.3);
-  border-radius: 3px;
+  background: linear-gradient(180deg, rgba(0, 212, 255, 0.45), rgba(46, 127, 255, 0.35));
+  border-radius: 4px;
+  border: 1px solid rgba(0, 212, 255, 0.2);
+  transition: background 0.2s ease;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(0, 212, 255, 0.5);
+  background: linear-gradient(180deg, rgba(0, 212, 255, 0.7), rgba(46, 127, 255, 0.55));
+  box-shadow: 0 0 8px rgba(0, 212, 255, 0.4);
+}
+::-webkit-scrollbar-corner {
+  background: transparent;
 }
 
 /* ===== 文字渐变 ===== */
@@ -212,6 +247,20 @@ body,
 
 .text-gradient-magenta {
   background: linear-gradient(135deg, #ff2e63 0%, #8b5cf6 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* u35：补全色彩矩阵 —— 紫色/玉石绿渐变文字 */
+.text-gradient-violet {
+  background: linear-gradient(135deg, #8b5cf6 0%, #2e7fff 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.text-gradient-jade {
+  background: linear-gradient(135deg, #22d3a6 0%, #00d4ff 100%);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -276,9 +325,20 @@ button:not(:disabled) {
 button:not(:disabled):active {
   transform: scale(0.96);
 }
-button:focus-visible {
-  outline: 2px solid rgba(0, 212, 255, 0.6);
+button:focus-visible,
+a:focus-visible,
+[role="button"]:focus-visible {
+  outline: 2px solid rgba(0, 212, 255, 0.7);
   outline-offset: 2px;
+  border-radius: 4px;
+  box-shadow: 0 0 0 4px rgba(0, 212, 255, 0.12);
+}
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: none;
+  border-color: rgba(0, 212, 255, 0.6);
+  box-shadow: 0 0 0 3px rgba(0, 212, 255, 0.15);
 }
 
 /* v10：面板入场统一过渡 */
@@ -472,10 +532,58 @@ button:focus-visible {
   transform: translateY(-1px);
 }
 
+/* u34：紫色按钮（补全色彩矩阵） */
+.btn-violet {
+  background: linear-gradient(135deg, rgba(139, 92, 246, 0.25), rgba(139, 92, 246, 0.1));
+  border: 1px solid rgba(139, 92, 246, 0.6);
+  color: var(--neon-violet);
+  box-shadow: 0 0 16px rgba(139, 92, 246, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+.btn-violet:not(:disabled):hover {
+  background: linear-gradient(135deg, rgba(139, 92, 246, 0.4), rgba(139, 92, 246, 0.2));
+  box-shadow: 0 0 24px rgba(139, 92, 246, 0.5);
+  transform: translateY(-1px);
+}
+
+/* u34：玉石绿按钮（成功/确认态） */
+.btn-jade {
+  background: linear-gradient(135deg, rgba(34, 211, 166, 0.25), rgba(34, 211, 166, 0.1));
+  border: 1px solid rgba(34, 211, 166, 0.6);
+  color: var(--neon-jade);
+  box-shadow: 0 0 16px rgba(34, 211, 166, 0.25);
+}
+.btn-jade:not(:disabled):hover {
+  background: linear-gradient(135deg, rgba(34, 211, 166, 0.4), rgba(34, 211, 166, 0.2));
+  box-shadow: 0 0 24px rgba(34, 211, 166, 0.5);
+  transform: translateY(-1px);
+}
+
+/* u34：统一按下态 —— 强化反馈 */
+.btn:not(:disabled):active {
+  transform: translateY(0) scale(0.97);
+  filter: brightness(0.92);
+}
+
 /* u4：按钮尺寸 */
 .btn-sm { padding: var(--sp-1) var(--sp-3); font-size: 11px; }
 .btn-md { padding: var(--sp-2) var(--sp-4); font-size: 13px; }
 .btn-lg { padding: var(--sp-3) var(--sp-6); font-size: 15px; }
+
+/* u34：纯图标按钮 —— 方形 + 居中 */
+.btn-icon {
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  flex-shrink: 0;
+}
+.btn-icon.btn-sm { width: 28px; height: 28px; }
+.btn-icon.btn-lg { width: 44px; height: 44px; }
+
+/* u34：块级按钮 —— 占满父容器宽度 */
+.btn-block {
+  display: flex;
+  width: 100%;
+}
 
 /* u4：按钮扫光特效 */
 .btn-shine::after {
@@ -741,7 +849,81 @@ button:focus-visible {
   color: #ffffff;
 }
 
-/* u20：统一滚动条轨道预留宽度，避免内容跳动 */
-* {
-  scrollbar-gutter: stable;
+/* u20：统一滚动条轨道预留宽度，避免内容跳动（u33 已合并到全局 * 选择器） */
+
+/* ========================================
+   u31：统一标签/输入/文字层级工具类
+   ======================================== */
+
+/* u31：统一标签芯片 —— 技能/属性/类型标签 */
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  padding: 1px var(--sp-2);
+  font-family: "Rajdhani", system-ui, sans-serif;
+  font-weight: 600;
+  font-size: 10px;
+  letter-spacing: 0.04em;
+  line-height: 1.4;
+  clip-path: polygon(4px 0, 100% 0, 100% calc(100% - 4px), calc(100% - 4px) 100%, 0 100%, 0 4px);
+  background: rgba(255, 255, 255, 0.05);
+  color: rgba(232, 238, 249, 0.6);
+}
+
+/* u31：统一选择器芯片 —— 干员/选项选择 */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-1);
+  transition: all var(--dur-base) var(--ease-out-expo);
+  user-select: none;
+}
+.chip:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* u31：统一输入框 */
+.input {
+  width: 100%;
+  padding: var(--sp-2) var(--sp-3);
+  font-family: "Rajdhani", system-ui, sans-serif;
+  font-size: 13px;
+  color: var(--color-text);
+  background: rgba(5, 7, 15, 0.5);
+  border: 1px solid rgba(0, 212, 255, 0.2);
+  border-radius: var(--r-sm);
+  transition: border-color var(--dur-base) ease, box-shadow var(--dur-base) ease;
+  outline: none;
+}
+.input:focus {
+  border-color: rgba(0, 212, 255, 0.6);
+  box-shadow: 0 0 0 2px rgba(0, 212, 255, 0.15);
+}
+.input::placeholder {
+  color: var(--color-text-faint);
+}
+
+/* u31：文字层级辅助 —— 弱化/极弱文本 */
+.text-dim {
+  color: var(--color-text-dim);
+}
+.text-faint {
+  color: var(--color-text-faint);
+}
+
+/* u31：统一禁用态视觉 */
+.is-disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  pointer-events: none;
+  filter: grayscale(0.3);
+}
+
+/* u31：统一数字等宽对齐（数值列对齐） */
+.tnum {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum";
 }

@@ -37,7 +37,7 @@ export default function DeployPanel() {
 
   return (
     <div
-      className="glass-panel clip-corner w-64 max-w-[calc(100vw-24px)] p-3 flex flex-col gap-2 max-h-full overflow-hidden fade-in-up"
+      className="glass-panel clip-corner tech-corners border-sweep w-64 max-w-[calc(100vw-24px)] p-3 flex flex-col gap-2 max-h-full overflow-hidden fade-in-up"
       style={{ animationDuration: "0.4s" }}
     >
       {/* 标题 */}
@@ -120,8 +120,8 @@ export default function DeployPanel() {
                 <div className="flex items-center gap-1">
                   <span className="font-semibold text-xs text-white truncate">{op.codename}</span>
                   <span
-                    className="font-mono text-[8px] px-1 rounded shrink-0"
-                    style={{ background: CLASS_COLORS[op.class] + "30", color: CLASS_COLORS[op.class] }}
+                    className="tag shrink-0"
+                    style={{ background: CLASS_COLORS[op.class] + "30", color: CLASS_COLORS[op.class], borderColor: CLASS_COLORS[op.class] + "40" }}
                   >
                     {CLASS_LABELS[op.class]}
                   </span>
@@ -139,7 +139,7 @@ export default function DeployPanel() {
                 <ChevronRight className="absolute -right-1 top-1/2 -translate-y-1/2 w-4 h-4 text-neon-cyan animate-pulse" />
               )}
               {deployed && (
-                <span className="absolute top-1 right-1 text-[8px] font-mono text-neon-jade bg-abyss-900/80 px-1 rounded">
+                <span className="absolute top-1 right-1 tag" style={{ background: "rgba(34,211,166,0.18)", color: "#22d3a6", borderColor: "rgba(34,211,166,0.4)" }}>
                   DEPLOYED
                 </span>
               )}

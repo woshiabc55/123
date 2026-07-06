@@ -39,6 +39,31 @@ export default function OperatorPortrait({
       className="relative hex-frame"
       style={{ width: size, height: size, isolation: "isolate" }}
     >
+      {/* u25：外圈旋转能量环（虚线刻度） */}
+      {animated && (
+        <div
+          className="absolute rounded-full pointer-events-none"
+          style={{
+            inset: "-6%",
+            border: `1px dashed ${color}30`,
+            animation: "portraitRingSpin 18s linear infinite",
+          }}
+        />
+      )}
+      {/* u25：稀有度星标角标 */}
+      <div
+        className="absolute top-[2%] right-[6%] z-20 flex items-center gap-0.5 px-1.5 py-0.5 clip-corner-sm"
+        style={{
+          background: `${rarityColor}22`,
+          border: `1px solid ${rarityColor}66`,
+          boxShadow: `0 0 8px ${rarityColor}40`,
+        }}
+      >
+        <span className="font-display text-[9px] font-bold" style={{ color: rarityColor }}>
+          {rarity}★
+        </span>
+      </div>
+
       {/* 粒子环（外层，不裁剪） */}
       {particles.map((p, i) => (
         <div
@@ -69,6 +94,16 @@ export default function OperatorPortrait({
           className="absolute top-0 left-0 right-0 h-1.5"
           style={{ background: `linear-gradient(90deg, transparent, ${rarityColor}, transparent)` }}
         />
+
+        {/* u25：扫描线 */}
+        {animated && (
+          <div
+            className="absolute left-0 right-0 h-12 pointer-events-none portrait-scan"
+            style={{
+              background: `linear-gradient(180deg, transparent, ${color}18, transparent)`,
+            }}
+          />
+        )}
 
         {/* 人物剪影：肩 + 头 */}
         <div
@@ -150,6 +185,12 @@ export default function OperatorPortrait({
           75% { opacity: 1; }
           100% { top: 80%; opacity: 0; }
         }
+        @keyframes portraitRingSpin { to { transform: rotate(360deg); } }
+        @keyframes portraitScan {
+          0% { top: -20%; }
+          100% { top: 100%; }
+        }
+        .portrait-scan { animation: portraitScan 4s ease-in-out infinite; }
       `}</style>
     </div>
   );

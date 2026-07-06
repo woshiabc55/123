@@ -33,8 +33,8 @@ export default function SkillCard({ skill, operator, index, onPreview }: SkillCa
     <div
       onClick={() => onPreview?.(skill)}
       className={cn(
-        "relative glass-panel clip-corner cursor-pointer overflow-hidden",
-        "transition-all duration-300 hover:-translate-y-1 hover:shadow-glow",
+        "relative glass-panel clip-corner cursor-pointer overflow-hidden tech-corners border-sweep hover-lift glow-follow",
+        "transition-all duration-300 hover:shadow-glow",
         isAwakening && "shadow-glow-gold"
       )}
       style={isAwakening ? { borderColor: "rgba(255,209,102,0.5)" } : undefined}
@@ -66,17 +66,23 @@ export default function SkillCard({ skill, operator, index, onPreview }: SkillCa
       <div className="relative p-4 pl-5">
         {/* 顶部：序号 + 名称 */}
         <div className="flex items-center gap-3">
+          {/* u21：序号徽章升级 —— 渐变底 + 内外发光 + 角点 */}
           <div
-            className="clip-hex flex items-center justify-center font-display text-xs font-bold"
+            className="relative clip-hex flex items-center justify-center font-display text-xs font-bold"
             style={{
               width: 32,
               height: 32,
-              background: `${palette.hex}22`,
+              background: `linear-gradient(135deg, ${palette.hex}40, ${palette.hex}15)`,
               color: palette.hex,
-              border: `1px solid ${palette.hex}`,
+              boxShadow: `0 0 14px ${palette.hex}50, inset 0 0 0 1px ${palette.hex}`,
+              textShadow: `0 0 6px ${palette.hex}80`,
             }}
           >
             S{index + 1}
+            <span
+              className="absolute top-0 left-0.5 w-0.5 h-0.5"
+              style={{ background: palette.hex }}
+            />
           </div>
           <div className="flex-1 min-w-0">
             <div className="truncate font-display text-lg font-bold text-white">{skill.name}</div>

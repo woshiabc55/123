@@ -70,11 +70,43 @@ export default function RadarChart({ stats, color, size = 240 }: RadarChartProps
             <feMergeNode in="SourceGraphic" />
           </feMerge>
         </filter>
+        {/* u22：扫描渐变 */}
+        <linearGradient id="radar-sweep" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stopColor={color} stopOpacity="0" />
+          <stop offset="100%" stopColor={color} stopOpacity="0.35" />
+        </linearGradient>
       </defs>
+
+      {/* u22：外圈旋转刻度环 */}
+      <circle
+        cx={cx}
+        cy={cy}
+        r={radius + 8}
+        fill="none"
+        stroke="rgba(0,212,255,0.12)"
+        strokeWidth={1}
+        strokeDasharray="2 6"
+        style={{ transformOrigin: `${cx}px ${cy}px`, animation: "radarSpin 24s linear infinite" }}
+      />
+      {/* u22：外圈实线环 */}
+      <circle
+        cx={cx}
+        cy={cy}
+        r={radius + 4}
+        fill="none"
+        stroke="rgba(0,212,255,0.08)"
+        strokeWidth={1}
+      />
 
       {/* 背景多边形网格 */}
       {gridPolygons.map((pts, i) => (
-        <polygon key={i} points={pts} fill="none" stroke="rgba(0,212,255,0.15)" strokeWidth={1} />
+        <polygon
+          key={i}
+          points={pts}
+          fill="none"
+          stroke={i === gridPolygons.length - 1 ? "rgba(0,212,255,0.25)" : "rgba(0,212,255,0.12)"}
+          strokeWidth={1}
+        />
       ))}
 
       {/* 放射轴 */}
@@ -90,6 +122,15 @@ export default function RadarChart({ stats, color, size = 240 }: RadarChartProps
         />
       ))}
 
+      {/* u22：旋转扫描扇形 */}
+      <g style={{ transformOrigin: `${cx}px ${cy}px`, animation: "radarSpin 4s linear infinite" }}>
+        <path
+          d={`M ${cx} ${cy} L ${cx + radius} ${cy} A ${radius} ${radius} 0 0 0 ${cx + Math.cos(-Math.PI / 3) * radius} ${cy + Math.sin(-Math.PI / 3) * radius} Z`}
+          fill="url(#radar-sweep)"
+          opacity={0.6}
+        />
+      </g>
+
       {/* 数据多边形 + 顶点（入场缩放） */}
       <g style={groupStyle}>
         <polygon
@@ -101,7 +142,15 @@ export default function RadarChart({ stats, color, size = 240 }: RadarChartProps
           style={{ filter: `drop-shadow(0 0 6px ${color})` }}
         />
         {points.map((p, i) => (
-          <circle key={i} cx={p[0]} cy={p[1]} r={3.5} fill={color} filter="url(#radar-glow)" />
+          <circle
+            key={i}
+            cx={p[0]}
+            cy={p[1]}
+            r={3.5}
+            fill={color}
+            filter="url(#radar-glow)"
+            style={{ animation: `radarVertexPulse 2s ease-in-out ${i * 0.2}s infinite` }}
+          />
         ))}
       </g>
 
@@ -134,6 +183,14 @@ export default function RadarChart({ stats, color, size = 240 }: RadarChartProps
           </g>
         );
       })}
+
+      <style>{`
+        @keyframes radarSpin { to { transform: rotate(360deg); } }
+        @keyframes radarVertexPulse {
+          0%, 100% { r: 3.5; opacity: 1; }
+          50% { r: 5; opacity: 0.7; }
+        }
+      `}</style>
     </svg>
   );
 }

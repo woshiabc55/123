@@ -33,8 +33,11 @@ export default {
       },
       boxShadow: {
         glow: "0 0 20px rgba(0, 212, 255, 0.4), 0 0 40px rgba(0, 212, 255, 0.2)",
+        "glow-cyan": "0 0 20px rgba(0, 212, 255, 0.4), 0 0 40px rgba(0, 212, 255, 0.2)",
         "glow-magenta": "0 0 20px rgba(255, 46, 99, 0.4), 0 0 40px rgba(255, 46, 99, 0.2)",
         "glow-gold": "0 0 20px rgba(255, 209, 102, 0.4), 0 0 40px rgba(255, 209, 102, 0.2)",
+        "glow-violet": "0 0 20px rgba(139, 92, 246, 0.4), 0 0 40px rgba(139, 92, 246, 0.2)",
+        "glow-jade": "0 0 20px rgba(34, 211, 166, 0.4), 0 0 40px rgba(34, 211, 166, 0.2)",
         panel: "inset 0 0 0 1px rgba(0, 212, 255, 0.15), 0 8px 32px rgba(0, 0, 0, 0.6)",
       },
       backgroundImage: {

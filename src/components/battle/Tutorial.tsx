@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
-import { useGameStore } from "@/store/useGameStore";
 import { cn } from "@/lib/utils";
 import { MousePointerClick, Hexagon, Zap, Keyboard, X, ChevronRight } from "lucide-react";
+import IconBadge from "@/components/IconBadge";
 
 // ===== 作战页新手引导浮层（v2-04；v18 增加快捷键步骤） =====
 const STORAGE_KEY = "arkcmd.tutorial.done";
@@ -73,7 +73,7 @@ export default function Tutorial() {
       {/* 引导卡 */}
       <div
         className={cn(
-          "relative glass-panel clip-corner p-5 w-[340px] pointer-events-auto",
+          "relative glass-panel clip-corner p-5 w-[340px] pointer-events-auto tech-corners",
           "animate-[tutorialPop_0.4s_ease-out]"
         )}
         style={{
@@ -83,30 +83,39 @@ export default function Tutorial() {
         {/* 关闭 */}
         <button
           onClick={close}
-          className="absolute top-2 right-2 w-6 h-6 flex items-center justify-center text-white/40 hover:text-neon-magenta transition-colors"
+          className="absolute top-2 right-2 w-6 h-6 flex items-center justify-center text-white/40 hover:text-neon-magenta hover:rotate-90 transition-all rounded-full"
         >
           <X className="w-4 h-4" />
         </button>
 
-        {/* 步骤指示 */}
+        {/* 步骤指示 —— u24 流光进度条 */}
         <div className="flex items-center gap-1.5 mb-3">
           {STEPS.map((_, i) => (
             <div
               key={i}
               className={cn(
-                "h-1 rounded-full transition-all duration-300",
-                i === step ? "w-8 bg-neon-cyan" : i < step ? "w-4 bg-neon-cyan/40" : "w-4 bg-white/15"
+                "relative h-1 rounded-full overflow-hidden transition-all duration-300",
+                i === step ? "w-8 bg-neon-cyan/30" : i < step ? "w-4 bg-neon-cyan/40" : "w-4 bg-white/15"
               )}
-            />
+            >
+              {i === step && (
+                <span className="absolute inset-0 bg-gradient-to-r from-transparent via-neon-cyan to-transparent tut-step-flow" />
+              )}
+              {i < step && <span className="absolute inset-0 bg-neon-cyan" />}
+            </div>
           ))}
           <span className="ml-auto font-mono text-[9px] text-neon-cyan/60">
             {step + 1}/{STEPS.length}
           </span>
         </div>
 
-        {/* 图标 */}
-        <div className="w-12 h-12 clip-corner-sm flex items-center justify-center mb-3 bg-neon-cyan/15 text-neon-cyan shadow-glow">
-          <Icon className="w-6 h-6" />
+        {/* u24：步骤图标用 IconBadge 统一 */}
+        <div className="relative mb-3 inline-block">
+          <IconBadge icon={Icon} color="#00d4ff" size="lg" shape="clip" />
+          {/* 步骤序号角标 */}
+          <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-neon-cyan text-abyss-900 flex items-center justify-center font-display text-[9px] font-black">
+            {step + 1}
+          </span>
         </div>
 
         {/* 标题 */}
@@ -114,7 +123,7 @@ export default function Tutorial() {
         {/* 描述 */}
         <p className="text-sm text-white/60 leading-relaxed mb-4">{s.desc}</p>
 
-        {/* 方向提示 */}
+        {/* 方向提示 —— u24 箭头脉动 */}
         <div
           className={cn(
             "flex items-center gap-1.5 text-[11px] font-mono text-neon-gold mb-4",
@@ -123,7 +132,10 @@ export default function Tutorial() {
             s.align === "bottom" && "justify-center"
           )}
         >
+          {s.align === "left" && <span className="tut-arrow-bounce">←</span>}
           <span className="animate-pulse">{s.hint}</span>
+          {s.align === "bottom" && <span className="tut-arrow-bounce">↓</span>}
+          {s.align === "center" && <span className="tut-arrow-bounce">↕</span>}
         </div>
 
         {/* 按钮 */}
@@ -136,16 +148,12 @@ export default function Tutorial() {
           </button>
           <button
             onClick={next}
-            className="flex items-center gap-1.5 px-4 py-1.5 clip-corner-sm bg-neon-cyan/20 text-neon-cyan text-xs font-display font-bold tracking-wider hover:bg-neon-cyan/30 transition-colors"
+            className="btn btn-primary btn-sm btn-shine clip-corner-sm"
           >
             {step < STEPS.length - 1 ? "下一步" : "开始作战"}
             <ChevronRight className="w-3.5 h-3.5" />
           </button>
         </div>
-
-        {/* 装饰角 */}
-        <div className="absolute top-0 left-0 w-3 h-3 border-t border-l border-neon-cyan/60" />
-        <div className="absolute bottom-0 right-0 w-3 h-3 border-b border-r border-neon-cyan/60" />
       </div>
 
       <style>{`
@@ -153,6 +161,16 @@ export default function Tutorial() {
           from { opacity: 0; transform: scale(0.9) translateY(10px); }
           to { opacity: 1; transform: scale(1) translateY(0); }
         }
+        @keyframes tutStepFlow {
+          0% { transform: translateX(-100%); }
+          100% { transform: translateX(100%); }
+        }
+        .tut-step-flow { animation: tutStepFlow 1.5s ease-in-out infinite; }
+        @keyframes tutArrowBounce {
+          0%, 100% { transform: translateX(0); opacity: 0.6; }
+          50% { transform: translateX(-3px); opacity: 1; }
+        }
+        .tut-arrow-bounce { display: inline-block; animation: tutArrowBounce 1s ease-in-out infinite; }
       `}</style>
     </div>
   );

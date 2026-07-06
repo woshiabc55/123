@@ -1,7 +1,9 @@
 import { useState } from "react";
 import { Settings, X, Sparkles, Vibrate, ScanLine, Activity, Palette } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
 import { useGameStore } from "@/store/useGameStore";
 import { cn } from "@/lib/utils";
+import IconBadge from "@/components/IconBadge";
 
 // v19：设置面板 —— 粒子质量 / 屏幕震动 / 扫描线 / FPS 显示
 export default function SettingsPanel() {
@@ -37,7 +39,7 @@ export default function SettingsPanel() {
           </div>
 
           {/* 粒子质量 */}
-          <SettingRow icon={<Sparkles size={12} />} label="粒子质量">
+          <SettingRow icon={Sparkles} label="粒子质量">
             <div className="flex gap-0.5 bg-white/[0.04] clip-corner-sm p-0.5">
               {(["auto", "high", "medium", "low"] as const).map((q) => (
                 <button
@@ -57,7 +59,7 @@ export default function SettingsPanel() {
           </SettingRow>
 
           {/* 屏幕震动 */}
-          <SettingRow icon={<Vibrate size={12} />} label="屏幕震动">
+          <SettingRow icon={Vibrate} label="屏幕震动">
             <Toggle
               on={settings.screenShake}
               onToggle={() => updateSettings({ screenShake: !settings.screenShake })}
@@ -65,7 +67,7 @@ export default function SettingsPanel() {
           </SettingRow>
 
           {/* 扫描线 */}
-          <SettingRow icon={<ScanLine size={12} />} label="扫描线">
+          <SettingRow icon={ScanLine} label="扫描线">
             <Toggle
               on={settings.scanline}
               onToggle={() => updateSettings({ scanline: !settings.scanline })}
@@ -73,7 +75,7 @@ export default function SettingsPanel() {
           </SettingRow>
 
           {/* FPS 显示 */}
-          <SettingRow icon={<Activity size={12} />} label="FPS 监控">
+          <SettingRow icon={Activity} label="FPS 监控">
             <Toggle
               on={settings.showFps}
               onToggle={() => updateSettings({ showFps: !settings.showFps })}
@@ -83,7 +85,7 @@ export default function SettingsPanel() {
           {/* v21：视觉风格 */}
           <div className="py-1.5">
             <div className="flex items-center gap-2 mb-1.5">
-              <Palette size={12} className="text-white/40" />
+              <IconBadge icon={Palette} color="#00d4ff" size="sm" shape="clip" glow={false} />
               <span className="font-tech text-[11px] text-white/60">视觉风格</span>
             </div>
             <div className="grid grid-cols-4 gap-1">
@@ -134,14 +136,14 @@ function SettingRow({
   label,
   children,
 }: {
-  icon: React.ReactNode;
+  icon: LucideIcon;
   label: string;
   children: React.ReactNode;
 }) {
   return (
-    <div className="flex items-center justify-between py-1.5">
+    <div className="flex items-center justify-between py-1.5 hover-lift">
       <div className="flex items-center gap-2">
-        <span className="text-white/40">{icon}</span>
+        <IconBadge icon={icon} color="#00d4ff" size="sm" shape="clip" glow={false} />
         <span className="font-tech text-[11px] text-white/60">{label}</span>
       </div>
       {children}

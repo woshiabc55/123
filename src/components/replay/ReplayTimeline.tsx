@@ -58,7 +58,7 @@ export default function ReplayTimeline({
   const ticks = Array.from({ length: Math.floor(duration / 10) + 1 }, (_, i) => i * 10);
 
   return (
-    <div className="glass-panel clip-corner relative h-[140px] flex flex-col px-4 py-3 fade-in-up" style={{ animationDuration: "0.4s" }}>
+    <div className="glass-panel clip-corner tech-corners relative h-[140px] flex flex-col px-4 py-3 fade-in-up" style={{ animationDuration: "0.4s" }}>
       {/* u15：时间轴轨道区域 —— 凹陷底 + 流光进度 */}
       <div className="relative mt-1 mb-2 h-7">
         {/* u15：凹陷轨道底 */}
@@ -165,7 +165,7 @@ export default function ReplayTimeline({
         >
           {playing ? <Pause size={18} /> : <Play size={18} />}
         </button>
-        <div className="t-mono text-sm">
+        <div className="t-mono text-sm tnum">
           <span className="text-neon-cyan" style={{ textShadow: "0 0 8px rgba(0,212,255,0.5)" }}>{fmt(currentTime)}</span>
           <span className="mx-1 text-white/35">/</span>
           <span className="text-white/50">{fmt(duration)}</span>

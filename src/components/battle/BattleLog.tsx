@@ -1,5 +1,4 @@
 import { useGameStore } from "@/store/useGameStore";
-import { cn } from "@/lib/utils";
 import { Terminal } from "lucide-react";
 import type { BattleLogEntry } from "@/store/useGameStore";
 import IconBadge from "@/components/IconBadge";
@@ -17,7 +16,7 @@ const TYPE_STYLE: Record<BattleLogEntry["type"], { color: string; tag: string }>
 export default function BattleLog() {
   const log = useGameStore((s) => s.battleLog);
   return (
-    <div className="glass-panel clip-corner w-72 p-2.5 flex flex-col gap-1.5 max-h-[260px] overflow-hidden fade-in-up" style={{ animationDuration: "0.4s" }}>
+    <div className="glass-panel clip-corner tech-corners w-72 p-2.5 flex flex-col gap-1.5 max-h-[260px] overflow-hidden fade-in-up" style={{ animationDuration: "0.4s" }}>
       <div className="panel-header">
         <IconBadge icon={Terminal} color="#00d4ff" size="sm" shape="clip" />
         <span className="section-title">BATTLE LOG</span>
@@ -44,10 +43,10 @@ export default function BattleLog() {
           return (
             <div
               key={entry.id}
-              className="relative flex items-start gap-1.5 text-[10px] leading-tight t-mono group"
+              className="relative flex items-start gap-1.5 text-[10px] leading-tight t-mono group hover-lift px-1 -mx-1 rounded"
               style={{ animation: `logSlideIn 0.3s var(--ease-out-expo) ${Math.min(idx, 3) * 0.04}s both` }}
             >
-              <span className="text-white/30 shrink-0 w-8">{time}</span>
+              <span className="text-white/30 shrink-0 w-8 tnum">{time}</span>
               {/* u13：时间轴节点 */}
               <span
                 className="relative z-10 shrink-0 w-2 h-2 rounded-full mt-0.5"
@@ -57,8 +56,8 @@ export default function BattleLog() {
                 }}
               />
               <span
-                className="shrink-0 font-bold px-1 rounded-sm"
-                style={{ background: style.color + "22", color: style.color, border: `1px solid ${style.color}33` }}
+                className="tag shrink-0"
+                style={{ background: style.color + "22", color: style.color, borderColor: style.color + "40" }}
               >
                 {style.tag}
               </span>

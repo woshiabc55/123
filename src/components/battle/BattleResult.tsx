@@ -1,8 +1,10 @@
 import { useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import { CheckCircle2, XCircle, RotateCcw, Home, Skull, Shield, Zap, Trophy } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
 import { useGameStore } from "@/store/useGameStore";
 import { STAGE } from "@/game/data/stage";
+import IconBadge from "@/components/IconBadge";
 
 // v13：战斗结算页 —— 胜利/失败全屏覆盖，含战报统计
 export default function BattleResult() {
@@ -55,30 +57,29 @@ export default function BattleResult() {
 
       {/* 结算卡片 */}
       <div
-        className="relative w-[min(520px,calc(100%-32px))] glass-panel clip-corner p-6 z-10"
+        className="relative w-[min(520px,calc(100%-32px))] glass-panel clip-corner p-6 z-10 tech-corners"
         style={{ boxShadow: `0 0 60px ${themeColor}40, inset 0 0 30px ${themeColor}10` }}
       >
-        {/* 顶部色带 */}
-        <div
-          className="absolute top-0 left-0 right-0 h-1"
-          style={{ background: `linear-gradient(90deg, transparent, ${themeColor}, transparent)` }}
-        />
+        {/* 顶部色带 + 流光 */}
+        <div className="absolute top-0 left-0 right-0 h-1 overflow-hidden" style={{ background: `linear-gradient(90deg, transparent, ${themeColor}, transparent)` }}>
+          <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/50 to-transparent result-band-flow" />
+        </div>
 
         {/* 标题区 */}
         <div className="flex flex-col items-center mb-5">
-          <div
-            className="flex items-center justify-center w-16 h-16 rounded-full mb-3"
-            style={{
-              background: `${themeColor}22`,
-              border: `2px solid ${themeColor}`,
-              boxShadow: `0 0 24px ${themeColor}80`,
-            }}
-          >
-            {isVictory ? (
-              <Trophy size={32} color={themeColor} />
-            ) : (
-              <XCircle size={32} color={themeColor} />
-            )}
+          {/* u23：标题图标用 IconBadge 统一样式 + 旋转外环 */}
+          <div className="relative mb-3">
+            <IconBadge
+              icon={isVictory ? Trophy : XCircle}
+              color={themeColor}
+              size="lg"
+              shape="circle"
+              glow
+            />
+            <span
+              className="absolute -inset-2 rounded-full border pointer-events-none"
+              style={{ borderColor: `${themeColor}40`, animation: "resultRingSpin 8s linear infinite" }}
+            />
           </div>
           <div
             className="font-display font-bold text-3xl tracking-widest"
@@ -94,21 +95,21 @@ export default function BattleResult() {
         {/* 战报统计 */}
         <div className="grid grid-cols-2 gap-2 mb-5">
           <StatCard
-            icon={<Trophy size={14} />}
+            icon={Trophy}
             label="波次进度"
             value={`${stats.wavesCleared} / ${totalWaves}`}
             color="#00d4ff"
             delay={0}
           />
           <StatCard
-            icon={<Skull size={14} />}
+            icon={Skull}
             label="歼灭数"
             value={`${stats.kills}`}
             color="#ff2e63"
             delay={0.08}
           />
           <StatCard
-            icon={<Shield size={14} />}
+            icon={Shield}
             label="防御剩余"
             value={`${objectiveHp} / ${objectiveMaxHp}`}
             color="#ffd166"
@@ -116,7 +117,7 @@ export default function BattleResult() {
             delay={0.16}
           />
           <StatCard
-            icon={<Zap size={14} />}
+            icon={Zap}
             label="部署消耗"
             value={`${deployUsed} DP`}
             color="#22d3a6"
@@ -127,7 +128,7 @@ export default function BattleResult() {
         {/* BOSS 击破徽章 */}
         {stats.bossKilled && (
           <div
-            className="mb-4 px-3 py-2 rounded flex items-center gap-2"
+            className="mb-4 px-3 py-2 clip-corner-sm flex items-center gap-2"
             style={{
               background: "rgba(255,209,102,0.1)",
               border: "1px solid rgba(255,209,102,0.4)",
@@ -149,26 +150,31 @@ export default function BattleResult() {
         <div className="flex gap-2">
           <button
             onClick={handleHome}
-            className="flex-1 flex items-center justify-center gap-2 px-4 py-3 rounded glass-panel clip-corner-sm hover:bg-white/10 transition-colors"
+            className="btn btn-ghost btn-md clip-corner-sm flex-1"
           >
-            <Home size={16} className="text-white/70" />
-            <span className="font-display text-sm text-white/80">返回主页</span>
+            <Home size={16} />
+            <span>返回主页</span>
           </button>
           <button
             onClick={handleRestart}
-            className="flex-1 flex items-center justify-center gap-2 px-4 py-3 rounded clip-corner-sm transition-transform hover:scale-[1.02]"
+            className="btn btn-shine clip-corner-sm flex-1"
             style={{
               background: `${themeColor}22`,
               border: `1px solid ${themeColor}`,
+              color: themeColor,
               boxShadow: `0 0 16px ${themeColor}40`,
             }}
           >
-            <RotateCcw size={16} color={themeColor} />
-            <span className="font-display text-sm" style={{ color: themeColor }}>
-              再次作战
-            </span>
+            <RotateCcw size={16} />
+            <span>再次作战</span>
           </button>
         </div>
+
+        <style>{`
+          @keyframes resultBandFlow { 0% { transform: translateX(-100%); } 100% { transform: translateX(100%); } }
+          .result-band-flow { animation: resultBandFlow 2.5s ease-in-out infinite; }
+          @keyframes resultRingSpin { to { transform: rotate(360deg); } }
+        `}</style>
       </div>
     </div>
   );
@@ -182,7 +188,7 @@ function StatCard({
   warning,
   delay,
 }: {
-  icon: React.ReactNode;
+  icon: LucideIcon;
   label: string;
   value: string;
   color: string;
@@ -192,18 +198,19 @@ function StatCard({
   const c = warning ? "#ff2e63" : color;
   return (
     <div
-      className="px-3 py-2 rounded flex items-center justify-between"
+      className="relative px-3 py-2 clip-corner-sm flex items-center justify-between hover-lift"
       style={{
-        background: "rgba(255,255,255,0.03)",
+        background: `${c}0a`,
         border: `1px solid ${c}33`,
+        boxShadow: `inset 0 0 0 1px ${c}10`,
         animation: `resultCardIn 0.5s ease-out ${delay}s both`,
       }}
     >
       <div className="flex items-center gap-2">
-        <span style={{ color: c }}>{icon}</span>
-        <span className="font-mono text-[10px] text-white/50 tracking-wider">{label}</span>
+        <IconBadge icon={icon} color={c} size="sm" shape="clip" glow={false} />
+        <span className="t-mono text-[10px] text-white/50 tracking-wider">{label}</span>
       </div>
-      <span className="font-display font-bold text-sm" style={{ color: c }}>
+      <span className="t-display font-bold text-sm" style={{ color: c, textShadow: `0 0 8px ${c}60` }}>
         {value}
       </span>
       <style>{`

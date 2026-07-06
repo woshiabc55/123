@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { OPERATORS } from "@/game/data/operators";
 import { ArrowRight, Crosshair, BookOpen, Film, Radio } from "lucide-react";
 import AchievementsPanel from "@/components/AchievementsPanel";
+import IconBadge from "@/components/IconBadge";
 import { useTilt } from "@/hooks/useTilt";
 
 // u7：背景漂浮粒子（程序化生成，避免外部资源）
@@ -125,7 +126,7 @@ export default function Home() {
               </Link>
             </div>
 
-            {/* 数据条 */}
+            {/* 数据条 —— u29 流光下划线 */}
             <div className="flex gap-8 mt-4">
               {[
                 { v: "06", l: "DRYAD / 干员" },
@@ -133,9 +134,10 @@ export default function Home() {
                 { v: "04", l: "CAMERA / 视角" },
                 { v: "03", l: "WAVE / 波次" },
               ].map((s) => (
-                <div key={s.l}>
+                <div key={s.l} className="relative group">
                   <div className="font-display font-black text-3xl text-gradient-cyan">{s.v}</div>
                   <div className="font-mono text-[9px] text-white/40 tracking-widest">{s.l}</div>
+                  <div className="absolute -bottom-1 left-0 h-px w-0 bg-gradient-to-r from-neon-cyan to-transparent transition-all duration-300 group-hover:w-full" />
                 </div>
               ))}
             </div>
@@ -213,17 +215,21 @@ export default function Home() {
               desc: "俯视 / 等距 / 特写 / 自由旋转，四机位自由切换。",
               color: "#ffd166",
             },
-          ].map((f) => (
+          ].map((f, idx) => (
             <div
               key={f.en}
-              className="glass-panel clip-corner p-5 group hover:bg-white/[0.04] transition-all hover-lift tech-corners border-sweep relative"
-              style={{ animationDelay: "0.1s" }}
+              className="glass-panel clip-corner p-5 group hover:bg-white/[0.04] transition-all hover-lift tech-corners border-sweep glow-follow relative fade-in-up"
+              style={{ animationDelay: `${idx * 0.1}s` }}
+              onMouseMove={(e) => {
+                const el = e.currentTarget;
+                const rect = el.getBoundingClientRect();
+                el.style.setProperty("--mx", `${((e.clientX - rect.left) / rect.width) * 100}%`);
+                el.style.setProperty("--my", `${((e.clientY - rect.top) / rect.height) * 100}%`);
+              }}
             >
-              <div
-                className="w-11 h-11 clip-corner-sm flex items-center justify-center mb-3 transition-transform group-hover:scale-110"
-                style={{ background: `linear-gradient(135deg, ${f.color}30, ${f.color}10)`, color: f.color, boxShadow: `0 0 16px ${f.color}40, inset 0 0 0 1px ${f.color}40` }}
-              >
-                <f.icon className="w-5 h-5" />
+              {/* u29：特性图标用 IconBadge 统一 */}
+              <div className="mb-3 transition-transform group-hover:scale-110 inline-block">
+                <IconBadge icon={f.icon} color={f.color} size="lg" shape="clip" />
               </div>
               <div className="t-mono text-[10px] tracking-[0.3em]" style={{ color: f.color }}>
                 {f.en}
