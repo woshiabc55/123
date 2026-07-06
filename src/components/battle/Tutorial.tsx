@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
 import { useGameStore } from "@/store/useGameStore";
 import { cn } from "@/lib/utils";
-import { MousePointerClick, Hexagon, Zap, X, ChevronRight } from "lucide-react";
+import { MousePointerClick, Hexagon, Zap, Keyboard, X, ChevronRight } from "lucide-react";
 
-// ===== 作战页新手引导浮层（v2-04） =====
+// ===== 作战页新手引导浮层（v2-04；v18 增加快捷键步骤） =====
 const STORAGE_KEY = "arkcmd.tutorial.done";
 
 const STEPS = [
@@ -27,6 +27,13 @@ const STEPS = [
     desc: "干员攻击会积攒能量（0→100%）。能量满后点击底部技能槽，触发全屏电影级演出。",
     hint: "底部技能栏 ↑",
     align: "bottom",
+  },
+  {
+    icon: Keyboard,
+    title: "键盘快捷键",
+    desc: "空格/暂停 · 1-3 倍速 · Q-Y 选干员 · V 切视角 · Esc 取消选择。",
+    hint: "快捷键已就绪",
+    align: "center",
   },
 ] as const;
 

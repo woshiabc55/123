@@ -1,9 +1,10 @@
 import { useState } from "react";
 import type { ReactNode } from "react";
-import { Star } from "lucide-react";
+import { Star, Heart, Sword, Shield, Sparkles, Wind, Target } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
 import { OPERATORS } from "@/game/data/operators";
 import { CLASS_COLORS, CLASS_LABELS } from "@/game/palette";
-import type { SkillConfig } from "@/game/types";
+import type { SkillConfig, OperatorConfig } from "@/game/types";
 import OperatorPortrait from "@/components/OperatorPortrait";
 import SkillCard from "@/components/SkillCard";
 import SkillPreview from "@/components/SkillPreview";
@@ -121,6 +122,9 @@ export default function Archive() {
 
             <p className="mt-3 text-xs leading-relaxed text-white/55">{operator.bio}</p>
 
+            {/* v14：数值属性条 */}
+            <StatBars operator={operator} />
+
             {/* 雷达图 */}
             <div className="mt-3 flex justify-center">
               <RadarChart stats={operator.stats} color={operator.color} size={220} />
@@ -189,6 +193,64 @@ function Row({ label, children }: { label: string; children: ReactNode }) {
     <div className="flex items-center gap-2">
       <span className="w-10 font-tech text-white/35">{label}</span>
       {children}
+    </div>
+  );
+}
+
+// v14：数值属性条 —— 横向条形可视化，直观对比六维
+const STAT_META: {
+  key: keyof OperatorConfig["stats"];
+  label: string;
+  icon: LucideIcon;
+  max: number;
+}[] = [
+  { key: "hp", label: "生命", icon: Heart, max: 2500 },
+  { key: "atk", label: "攻击", icon: Sword, max: 800 },
+  { key: "def", label: "防御", icon: Shield, max: 500 },
+  { key: "res", label: "法抗", icon: Sparkles, max: 80 },
+  { key: "spd", label: "攻速", icon: Wind, max: 100 },
+  { key: "crit", label: "暴击", icon: Target, max: 50 },
+];
+
+function StatBars({ operator }: { operator: OperatorConfig }) {
+  return (
+    <div className="mt-4 space-y-2">
+      <div className="font-display text-[10px] tracking-[0.3em] text-white/40">
+        ATTRIBUTES / 属性
+      </div>
+      {STAT_META.map((meta) => {
+        const val = operator.stats[meta.key];
+        const ratio = Math.min(1, val / meta.max);
+        const Icon = meta.icon;
+        return (
+          <div key={meta.key} className="flex items-center gap-2">
+            <Icon size={12} className="text-white/40 shrink-0" />
+            <span className="w-8 font-tech text-[10px] text-white/50">{meta.label}</span>
+            <div className="relative flex-1 h-2 rounded-full bg-white/5 overflow-hidden">
+              <div
+                className="absolute inset-y-0 left-0 rounded-full"
+                style={{
+                  width: `${ratio * 100}%`,
+                  background: `linear-gradient(90deg, ${operator.color}aa, ${operator.accent})`,
+                  boxShadow: `0 0 8px ${operator.color}80`,
+                  animation: "statGrow 0.6s ease-out both",
+                }}
+              />
+            </div>
+            <span
+              className="w-12 text-right font-mono text-[11px] font-bold"
+              style={{ color: operator.color }}
+            >
+              {val}
+            </span>
+          </div>
+        );
+      })}
+      <style>{`
+        @keyframes statGrow {
+          from { width: 0 !important; }
+        }
+      `}</style>
     </div>
   );
 }

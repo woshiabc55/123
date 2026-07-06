@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { OPERATORS } from "@/game/data/operators";
 import { ArrowRight, Crosshair, BookOpen, Film, Radio } from "lucide-react";
+import AchievementsPanel from "@/components/AchievementsPanel";
 
 // ===== 主入口页：电影级着陆页 =====
 export default function Home() {
@@ -173,6 +174,9 @@ export default function Home() {
             </div>
           ))}
         </section>
+
+        {/* v20：成就统计面板 */}
+        <AchievementsPanel />
       </main>
 
       {/* 底部 */}

@@ -26,7 +26,7 @@ export default function Nav() {
             ARK COMMAND
           </div>
           <div className="text-[10px] text-neon-cyan/50 tracking-[0.2em] font-mono">
-            方舟指令 · v1.0
+            方舟指令 · v2.2
           </div>
         </div>
       </div>

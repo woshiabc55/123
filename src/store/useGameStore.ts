@@ -55,6 +55,15 @@ interface GameStore {
   // ===== 战斗日志 =====
   battleLog: BattleLogEntry[];
 
+  // ===== 设置（v19） =====
+  settings: {
+    particleQuality: "auto" | "high" | "medium" | "low";
+    screenShake: boolean;
+    scanline: boolean;
+    showFps: boolean;
+    theme: "default" | "ember" | "void" | "mono";
+  };
+
   // ===== Actions =====
   startBattle: () => void;
   togglePause: () => void;
@@ -74,6 +83,7 @@ interface GameStore {
   endCinematic: () => void;
   endBattle: (result: "victory" | "defeat") => void;
   addLog: (type: BattleLogEntry["type"], text: string) => void;
+  updateSettings: (patch: Partial<GameStore["settings"]>) => void;
   reset: () => void;
 }
 
@@ -107,6 +117,14 @@ export const useGameStore = create<GameStore>((set) => ({
   cinematicOperator: null,
 
   battleLog: [],
+
+  settings: {
+    particleQuality: "auto",
+    screenShake: true,
+    scanline: true,
+    showFps: true,
+    theme: "default",
+  },
 
   startBattle: () => set({ battleStarted: true }),
   togglePause: () => set((s) => ({ battlePaused: !s.battlePaused })),
@@ -172,6 +190,9 @@ export const useGameStore = create<GameStore>((set) => ({
         ...s.battleLog,
       ].slice(0, 30),
     })),
+
+  updateSettings: (patch) =>
+    set((s) => ({ settings: { ...s.settings, ...patch } })),
 
   reset: () =>
     set({

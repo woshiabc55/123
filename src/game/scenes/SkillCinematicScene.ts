@@ -95,8 +95,19 @@ export class SkillCinematicScene extends Phaser.Scene {
       });
     }
 
+    // v3：演出时长按 range 分层（快技能短，aoe/觉醒长）
+    const durationByRange: Record<SkillRange, number> = {
+      self: 1500,
+      line: 1700,
+      fan: 2000,
+      cross: 2200,
+      aoe: 2400,
+    };
+    const baseDuration = durationByRange[skill.range];
+    const totalDuration = isAwaken ? baseDuration + 600 : baseDuration;
+
     // 结束淡出
-    this.time.delayedCall(isAwaken ? 2600 : 2200, () => this.fadeOut());
+    this.time.delayedCall(totalDuration, () => this.fadeOut());
   }
 
   // ===== ★ 按 range 调度不同形态 =====
@@ -195,9 +206,9 @@ export class SkillCinematicScene extends Phaser.Scene {
         duration: 150,
         delay: i * 40,
         yoyo: true,
-        duration2: 400,
+        hold: 200,
         onComplete: () => beam.destroy(),
-      } as Phaser.Types.Tweens.TweenBuilderConfig);
+      });
       // 沿光柱飞行的粒子流
       const ex = cx + d.x * len;
       const ey = cy + d.y * len;

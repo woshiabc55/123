@@ -113,6 +113,19 @@ export class BootScene extends Phaser.Scene {
     gh.lineBetween(size, 0, 0, size);
     gh.generateTexture("cell_highlight", size, size);
     gh.destroy();
+
+    // v5：block 不可通行单元（深色斜线纹理）
+    const bg = this.make.graphics({ x: 0, y: 0 }, false);
+    bg.fillStyle(0x05070f, 0.5);
+    bg.fillRect(0, 0, size, size);
+    bg.lineStyle(1, 0x1e2c4d, 0.6);
+    for (let i = -size; i < size * 2; i += 10) {
+      bg.lineBetween(i, 0, i + size, size);
+    }
+    bg.lineStyle(1, 0x16203a, 0.8);
+    bg.strokeRect(0, 0, size, size);
+    bg.generateTexture("cell_block", size, size);
+    bg.destroy();
   }
 
   private makeCellTexture(

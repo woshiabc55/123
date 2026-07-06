@@ -20,10 +20,10 @@ export default function HUD() {
   const setSpeed = useGameStore((s) => s.setSpeed);
 
   return (
-    <div className="glass-panel clip-corner flex items-center gap-5 px-5 py-2.5">
+    <div className="glass-panel clip-corner flex items-center gap-3 sm:gap-5 px-3 sm:px-5 py-2 sm:py-2.5 flex-wrap">
       {/* 部署点数 */}
       <Stat icon={<Coins className="w-3.5 h-3.5" />} label="DEPLOY" value={deployPoints} color="#ffd166" />
-      <Divider />
+      <Divider className="hidden sm:block" />
 
       {/* 波次 */}
       <Stat
@@ -33,7 +33,7 @@ export default function HUD() {
         color={waveInProgress ? "#ff2e63" : "#00d4ff"}
         pulse={waveInProgress}
       />
-      <Divider />
+      <Divider className="hidden sm:block" />
 
       {/* 敌情 */}
       <Stat
@@ -42,7 +42,7 @@ export default function HUD() {
         value={enemies.length}
         color="#ff2e63"
       />
-      <Divider />
+      <Divider className="hidden sm:block" />
 
       {/* 防御目标（v2-03：显示真实剩余生命） */}
       <Stat
@@ -164,6 +164,6 @@ function Stat({
   );
 }
 
-function Divider() {
-  return <div className="h-7 w-px bg-neon-cyan/15" />;
+function Divider({ className }: { className?: string }) {
+  return <div className={cn("h-7 w-px bg-neon-cyan/15", className)} />;
 }

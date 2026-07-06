@@ -45,6 +45,10 @@ export class BattleScene extends Phaser.Scene {
   private scanlineGfx!: Phaser.GameObjects.Graphics;
   private bgParticles!: Phaser.GameObjects.Particles.ParticleEmitter;
   private particlePool!: ParticlePool; // v2-05 粒子池
+  // v16：FPS 监控 + 自适应质量
+  private fpsText!: Phaser.GameObjects.Text;
+  private fpsSampleAccum = 0;
+  private qualityLevel: "high" | "medium" | "low" = "high";
 
   constructor() {
     super("BattleScene");
@@ -110,6 +114,22 @@ export class BattleScene extends Phaser.Scene {
       if (s.battleSpeed !== prev.battleSpeed) {
         this.time.timeScale = s.battleSpeed;
       }
+      // v19：响应设置变更
+      if (s.settings.showFps !== prev.settings.showFps) {
+        this.fpsText.setVisible(s.settings.showFps);
+      }
+      if (s.settings.scanline !== prev.settings.scanline) {
+        this.scanlineGfx.setVisible(s.settings.scanline);
+      }
+      if (s.settings.particleQuality !== prev.settings.particleQuality) {
+        // 非 auto 时强制覆盖质量等级
+        const q = s.settings.particleQuality;
+        if (q !== "auto") {
+          this.qualityLevel = q;
+          const freq = q === "high" ? 200 : q === "medium" ? 400 : 800;
+          this.bgParticles.setFrequency(freq);
+        }
+      }
     });
   }
 
@@ -131,6 +151,48 @@ export class BattleScene extends Phaser.Scene {
     this.updateObjective();
     this.syncStore();
     this.updateScanline();
+    this.updateFps(dt);
+  }
+
+  // v16：FPS 采样 + 自适应质量等级
+  private updateFps(dt: number): void {
+    this.fpsSampleAccum += dt;
+    if (this.fpsSampleAccum < 0.5) return;
+    this.fpsSampleAccum = 0;
+    const fps = Math.round(this.game.loop.actualFps);
+    const color =
+      this.qualityLevel === "high" ? "#22d3a6" : this.qualityLevel === "medium" ? "#ffd166" : "#ff2e63";
+    this.fpsText.setText(`FPS ${fps} · Q:${this.qualityLevel.toUpperCase()}`);
+    this.fpsText.setColor(color);
+
+    // v19：用户手动指定质量时不自动调整
+    const setting = useGameStore.getState().settings.particleQuality;
+    if (setting !== "auto") {
+      this.qualityLevel = setting;
+      return;
+    }
+    const prev = this.qualityLevel;
+    if (fps >= 50) this.qualityLevel = "high";
+    else if (fps >= 35) this.qualityLevel = "medium";
+    else this.qualityLevel = "low";
+
+    // 质量变化时调整背景粒子频率
+    if (prev !== this.qualityLevel) {
+      const freq = this.qualityLevel === "high" ? 200 : this.qualityLevel === "medium" ? 400 : 800;
+      this.bgParticles.setFrequency(freq);
+    }
+  }
+
+  // v16：粒子数量按质量等级缩放
+  private pq(count: number): number {
+    const scale = this.qualityLevel === "high" ? 1 : this.qualityLevel === "medium" ? 0.6 : 0.3;
+    return Math.max(4, Math.ceil(count * scale));
+  }
+
+  // v19：受设置控制的屏幕震动
+  private shake(duration: number, intensity: number): void {
+    if (!useGameStore.getState().settings.screenShake) return;
+    this.cameras.main.shake(duration, intensity);
   }
 
   // ===== 背景 =====
@@ -180,6 +242,8 @@ export class BattleScene extends Phaser.Scene {
           ? "cell_objective"
           : cell.type === "path"
           ? "cell_path"
+          : cell.type === "block"
+          ? "cell_block"
           : null;
       if (!texture) return;
       const img = this.add.image(px + CELL / 2, py + CELL / 2, texture);
@@ -203,6 +267,44 @@ export class BattleScene extends Phaser.Scene {
       arrow.setScale(0.7);
       this.gridLayer.add(arrow);
     });
+
+    // v9：路径流光（沿路径循环流动的发光点）
+    this.createPathFlow();
+  }
+
+  // v9：路径流光粒子
+  private createPathFlow(): void {
+    const flowCount = 3;
+    for (let i = 0; i < flowCount; i++) {
+      const dot = this.add.image(0, 0, "particle_magenta");
+      dot.setBlendMode(Phaser.BlendModes.ADD);
+      dot.setScale(0.6);
+      dot.setAlpha(0.7);
+      this.gridLayer.add(dot);
+      // 沿路径循环 tween
+      const path = STAGE.enemyPath;
+      const segCount = path.length - 1;
+      const tween = this.tweens.add({
+        targets: dot,
+        repeat: -1,
+        duration: 4000,
+        delay: (i * 4000) / flowCount,
+        ease: "Linear",
+        onUpdate: (_t) => {
+          const progress = (tween.elapsed / tween.totalDuration) % 1;
+          const segFloat = progress * segCount;
+          const segIdx = Math.floor(segFloat);
+          const segT = segFloat - segIdx;
+          const p0 = path[segIdx];
+          const p1 = path[Math.min(segIdx + 1, segCount)];
+          dot.setPosition(
+            (p0.x + (p1.x - p0.x) * segT) * CELL + CELL / 2,
+            (p0.y + (p1.y - p0.y) * segT) * CELL + CELL / 2
+          );
+        },
+      });
+      void tween;
+    }
   }
 
   private createEntityLayer(): void {
@@ -221,6 +323,15 @@ export class BattleScene extends Phaser.Scene {
 
     // v2-05：初始化粒子池
     this.particlePool = new ParticlePool(this, this.fxLayer);
+
+    // v16：FPS 监控文本（固定屏幕左下角）
+    this.fpsText = this.add.text(8, 8, "FPS 60", {
+      fontFamily: "Rajdhani, sans-serif",
+      fontSize: "11px",
+      color: "#22d3a6",
+    });
+    this.fpsText.setScrollFactor(0);
+    this.fpsText.setDepth(200);
   }
 
   private updateScanline(): void {
@@ -412,6 +523,8 @@ export class BattleScene extends Phaser.Scene {
     // 立绘
     const portrait = this.add.image(0, -4, `portrait_${op.id}`);
     portrait.setScale(0.5);
+    // v6：朝向敌方路径翻转立绘
+    portrait.setFlipX(gx >= 4);
     container.add(portrait);
 
     // 等级星标
@@ -462,7 +575,8 @@ export class BattleScene extends Phaser.Scene {
       config: op,
       gridX: gx,
       gridY: gy,
-      facing: "left",
+      // v6：朝向敌方路径（路径在第 4 列，部署格在两侧）
+      facing: gx < 4 ? "right" : "left",
       energy: 0,
       hp: op.stats.hp,
       maxHp: op.stats.hp,
@@ -521,21 +635,46 @@ export class BattleScene extends Phaser.Scene {
 
     const container = this.add.container(px, py);
     const c = hexToRgb(spawn.color);
+    const bodyColor = (c.r << 16) | (c.g << 8) | c.b;
+    const isBoss = spawn.name.includes("BOSS");
 
     // 阴影
-    const shadow = this.add.ellipse(0, 12, 24, 6, 0x000000, 0.5);
+    const shadow = this.add.ellipse(0, 12, isBoss ? 32 : 24, isBoss ? 8 : 6, 0x000000, 0.5);
     container.add(shadow);
 
-    // 菱形主体
+    // v7：按敌人名称生成不同形状
     const body = this.add.graphics();
-    body.fillStyle((c.r << 16) | (c.g << 8) | c.b, 0.85);
-    body.fillTriangle(0, -14, 14, 0, 0, 14);
-    body.fillTriangle(0, -14, -14, 0, 0, 14);
-    body.lineStyle(2, (c.r << 16) | (c.g << 8) | c.b, 1);
-    body.strokeTriangle(0, -14, 14, 0, 0, 14);
-    body.strokeTriangle(0, -14, -14, 0, 0, 14);
+    const size = isBoss ? 20 : 14;
+    body.fillStyle(bodyColor, 0.85);
+    if (spawn.name.includes("源石虫")) {
+      // 方形（小虫）
+      body.fillRect(-size, -size, size * 2, size * 2);
+      body.lineStyle(2, bodyColor, 1);
+      body.strokeRect(-size, -size, size * 2, size * 2);
+    } else if (spawn.name.includes("重装") || isBoss) {
+      // 六角形（重装/Boss）
+      body.beginPath();
+      for (let i = 0; i < 6; i++) {
+        const ang = (i / 6) * Math.PI * 2 - Math.PI / 2;
+        const px2 = Math.cos(ang) * size;
+        const py2 = Math.sin(ang) * size;
+        if (i === 0) body.moveTo(px2, py2);
+        else body.lineTo(px2, py2);
+      }
+      body.closePath();
+      body.fillPath();
+      body.lineStyle(2, bodyColor, 1);
+      body.strokePath();
+    } else {
+      // 菱形（默认）
+      body.fillTriangle(0, -size, size, 0, 0, size);
+      body.fillTriangle(0, -size, -size, 0, 0, size);
+      body.lineStyle(2, bodyColor, 1);
+      body.strokeTriangle(0, -size, size, 0, 0, size);
+      body.strokeTriangle(0, -size, -size, 0, 0, size);
+    }
     body.fillStyle(0x05070f, 1);
-    body.fillCircle(0, 0, 3);
+    body.fillCircle(0, 0, isBoss ? 5 : 3);
     container.add(body);
 
     // 名称
@@ -580,6 +719,210 @@ export class BattleScene extends Phaser.Scene {
     };
     this.enemies.push(es);
     this.entityLayer.add(container);
+
+    // v12：BOSS 专属登场过场
+    if (isBoss) {
+      this.playBossIntro(es);
+    }
+  }
+
+  // v12：BOSS 登场过场 —— 警告横幅 + 镜头推近 + 红色闪屏 + 冲击波
+  private playBossIntro(es: EnemySprite): void {
+    const store = useGameStore.getState();
+    store.addLog("wave", `⚠ 警告：BOSS「${es.spawn.name.replace("BOSS · ", "")}」逼近防线`);
+
+    // 红色闪屏（覆盖整屏）
+    const flash = this.add.rectangle(
+      this.cameras.main.width / 2,
+      this.cameras.main.height / 2,
+      this.cameras.main.width * 2,
+      this.cameras.main.height * 2,
+      0xff2e63,
+      0.5
+    );
+    flash.setScrollFactor(0);
+    flash.setDepth(100);
+    this.tweens.add({
+      targets: flash,
+      alpha: 0,
+      duration: 700,
+      ease: "Cubic.out",
+      onComplete: () => flash.destroy(),
+    });
+
+    // 镜头：抖动 + 推近到 BOSS
+    this.shake(500, 0.02);
+    this.cameras.main.pan(es.sprite.x, es.sprite.y, 800, "Power2");
+    this.cameras.main.zoomTo(1.4, 800, "Power2");
+
+    // 警告横幅
+    const banner = this.add.container(
+      this.cameras.main.width / 2,
+      this.cameras.main.height * 0.32
+    );
+    banner.setScrollFactor(0);
+    banner.setDepth(101);
+
+    const bar = this.add.rectangle(0, 0, this.cameras.main.width, 56, 0x05070f, 0.85);
+    bar.setStrokeStyle(2, 0xff2e63, 1);
+    banner.add(bar);
+
+    const warnTxt = this.add.text(0, -10, "BOSS APPROACHING", {
+      fontFamily: "Orbitron, sans-serif",
+      fontSize: "22px",
+      color: "#ff2e63",
+      fontStyle: "bold",
+    });
+    warnTxt.setOrigin(0.5);
+    banner.add(warnTxt);
+
+    const nameTxt = this.add.text(0, 12, es.spawn.name, {
+      fontFamily: "Rajdhani, sans-serif",
+      fontSize: "12px",
+      color: "#ffd166",
+    });
+    nameTxt.setOrigin(0.5);
+    banner.add(nameTxt);
+
+    banner.setAlpha(0);
+    banner.setScale(0.8);
+    this.tweens.add({
+      targets: banner,
+      alpha: 1,
+      scale: 1,
+      duration: 300,
+      ease: "Back.out",
+    });
+
+    // BOSS 脚下冲击波光环（持续脉动）
+    const aura = this.add.image(es.sprite.x, es.sprite.y, "ring_gold");
+    aura.setScale(0.5);
+    aura.setAlpha(0.9);
+    aura.setBlendMode(Phaser.BlendModes.ADD);
+    this.fxLayer.add(aura);
+    this.tweens.add({
+      targets: aura,
+      scale: 2.5,
+      alpha: 0,
+      duration: 900,
+      ease: "Cubic.out",
+      onComplete: () => aura.destroy(),
+    });
+
+    // 1.6s 后横幅淡出 + 镜头复位
+    this.time.delayedCall(1600, () => {
+      this.tweens.add({
+        targets: banner,
+        alpha: 0,
+        duration: 400,
+        onComplete: () => banner.destroy(),
+      });
+      this.applyCameraView(useGameStore.getState().cameraView);
+    });
+
+    // 出场时短暂的 slow-mo
+    this.time.timeScale = 0.5;
+    this.time.delayedCall(900, () => {
+      this.time.timeScale = useGameStore.getState().battleSpeed;
+    });
+  }
+
+  // v12：BOSS 专属击杀演出 —— 慢动作 + 多重冲击波 + 粒子爆裂 + 闪屏
+  private playBossDeath(es: EnemySprite): void {
+    const store = useGameStore.getState();
+    store.addLog("kill", `★ 击破 BOSS「${es.spawn.name.replace("BOSS · ", "")}」`);
+
+    const x = es.sprite.x;
+    const y = es.sprite.y;
+
+    // 慢动作
+    this.time.timeScale = 0.2;
+
+    // 白色闪屏
+    const flash = this.add.rectangle(
+      this.cameras.main.width / 2,
+      this.cameras.main.height / 2,
+      this.cameras.main.width * 2,
+      this.cameras.main.height * 2,
+      0xffffff,
+      0.7
+    );
+    flash.setScrollFactor(0);
+    flash.setDepth(100);
+    this.tweens.add({
+      targets: flash,
+      alpha: 0,
+      duration: 500,
+      ease: "Cubic.out",
+      onComplete: () => flash.destroy(),
+    });
+
+    // 镜头推近 + 抖动
+    this.cameras.main.pan(x, y, 400, "Power2");
+    this.cameras.main.zoomTo(2.2, 400, "Power2");
+    this.shake(600, 0.025);
+
+    // 三层冲击波光环（依次扩散）
+    const ringTextures = ["ring_gold", "ring_magenta", "ring_cyan"];
+    ringTextures.forEach((tex, i) => {
+      this.time.delayedCall(i * 150, () => {
+        const ring = this.add.image(x, y, tex);
+        ring.setScale(0.3);
+        ring.setAlpha(1);
+        ring.setBlendMode(Phaser.BlendModes.ADD);
+        this.fxLayer.add(ring);
+        this.tweens.add({
+          targets: ring,
+          scale: 5,
+          alpha: 0,
+          duration: 800,
+          ease: "Cubic.out",
+          onComplete: () => ring.destroy(),
+        });
+      });
+    });
+
+    // 多向粒子爆裂（金色 + 白色 + 品红；v16 自适应数量）
+    this.particlePool.burst(x, y, "particle_gold", this.pq(40), {
+      speed: { min: 120, max: 360 },
+      lifespan: 900,
+      scale: { start: 1.2, end: 0 },
+      blendMode: "ADD",
+    });
+    this.particlePool.burst(x, y, "particle_white", this.pq(30), {
+      speed: { min: 80, max: 280 },
+      lifespan: 700,
+      scale: { start: 1, end: 0 },
+      blendMode: "ADD",
+    });
+    this.particlePool.burst(x, y, "particle_magenta", this.pq(24), {
+      speed: { min: 60, max: 220 },
+      lifespan: 800,
+      scale: { start: 0.9, end: 0 },
+      blendMode: "ADD",
+    });
+
+    // 残骸上升光柱
+    const beam = this.add.image(x, y, "streak_gold");
+    beam.setOrigin(0.5, 0);
+    beam.setScale(0.6, 0);
+    beam.setAlpha(0.9);
+    beam.setBlendMode(Phaser.BlendModes.ADD);
+    this.fxLayer.add(beam);
+    this.tweens.add({
+      targets: beam,
+      scaleY: 6,
+      alpha: 0,
+      duration: 1000,
+      ease: "Cubic.out",
+      onComplete: () => beam.destroy(),
+    });
+
+    // 1.4s 后恢复时间流速 + 镜头复位
+    this.time.delayedCall(1400, () => {
+      this.time.timeScale = useGameStore.getState().battleSpeed;
+      this.applyCameraView(useGameStore.getState().cameraView);
+    });
   }
 
   private updateEnemies(dt: number): void {
@@ -679,6 +1022,15 @@ export class BattleScene extends Phaser.Scene {
     const opPy = os.rt.gridY * CELL + CELL / 2;
     const c = hexToRgb(os.rt.config.color);
 
+    // v8：干员开火脉冲反馈（底座快速放大回弹）
+    this.tweens.add({
+      targets: os.container,
+      scale: { from: 1, to: 1.12 },
+      duration: 80,
+      yoyo: true,
+      ease: "Quad.out",
+    });
+
     // 攻击射线
     const line = this.add.line(
       0,
@@ -700,12 +1052,12 @@ export class BattleScene extends Phaser.Scene {
       onComplete: () => line.destroy(),
     });
 
-    // 命中粒子（v2-05：池化复用）
+    // 命中粒子（v2-05：池化复用；v16 自适应数量）
     this.particlePool.burst(
       target.sprite.x,
       target.sprite.y,
       `particle_${os.rt.config.skills[0].palette}`,
-      6,
+      this.pq(6),
       { speed: { min: 40, max: 120 }, lifespan: 400, scale: { start: 0.6, end: 0 } }
     );
 
@@ -753,12 +1105,28 @@ export class BattleScene extends Phaser.Scene {
   private killEnemy(es: EnemySprite, killedByOperator: boolean): void {
     if (!es.alive) return;
     es.alive = false;
-    // 死亡粒子（v2-05：池化复用）
+    const isBoss = es.spawn.name.includes("BOSS");
+
+    // v12：BOSS 专属击杀演出（含粒子，跳过普通死亡粒子）
+    if (isBoss) {
+      this.playBossDeath(es);
+      this.tweens.add({
+        targets: es.sprite,
+        alpha: 0,
+        scale: 1.6,
+        duration: 700,
+        ease: "Cubic.out",
+        onComplete: () => es.sprite.destroy(),
+      });
+      return;
+    }
+
+    // 死亡粒子（v2-05：池化复用；v16 自适应数量）
     this.particlePool.burst(
       es.sprite.x,
       es.sprite.y,
       "particle_white",
-      20,
+      this.pq(20),
       { speed: { min: 60, max: 200 }, lifespan: 600, scale: { start: 0.8, end: 0 } }
     );
 
@@ -821,14 +1189,28 @@ export class BattleScene extends Phaser.Scene {
     const opPy = os.rt.gridY * CELL + CELL / 2;
     this.cameras.main.pan(opPx, opPy, 600, "Power2");
     this.cameras.main.zoomTo(2, 600, "Power2");
-    this.cameras.main.shake(300, 0.01);
+    this.shake(300, 0.01);
+
+    // v11：镜头时停（slow-mo）—— 战场时间放慢到 0.3x
+    this.time.timeScale = 0.3;
 
     // 触发演出覆盖层
     useGameStore.getState().triggerCinematic(skill, os.rt.config);
 
-    // 技能伤害结算（演出结束后）
-    this.time.delayedCall(2800, () => {
+    // v3：技能伤害结算时长按 range 分层，与演出对齐
+    const durationByRange: Record<string, number> = {
+      self: 1500,
+      line: 1700,
+      fan: 2000,
+      cross: 2200,
+      aoe: 2400,
+    };
+    const isAwaken = skill.type === "awakening";
+    const settleDelay = (durationByRange[skill.range] ?? 2200) + (isAwaken ? 600 : 0);
+    this.time.delayedCall(settleDelay, () => {
       this.applySkillDamage(os, skill);
+      // v11：恢复战场正常时间流速
+      this.time.timeScale = useGameStore.getState().battleSpeed;
       // 镜头复位
       useGameStore.getState().endCinematic();
       this.applyCameraView(useGameStore.getState().cameraView);

@@ -1,18 +1,41 @@
+import { useState, useEffect } from "react";
 import { OPERATORS } from "@/game/data/operators";
 import { CLASS_COLORS, CLASS_LABELS } from "@/game/palette";
 import { useGameStore } from "@/store/useGameStore";
 import { cn } from "@/lib/utils";
-import { Hexagon, ChevronRight } from "lucide-react";
+import { Hexagon, ChevronRight, PanelLeftClose, PanelLeftOpen } from "lucide-react";
 
-// ===== 部署面板：干员编队选择 =====
+// ===== 部署面板：干员编队选择（v17 可折叠，移动端自适应） =====
 export default function DeployPanel() {
   const selectedOperator = useGameStore((s) => s.selectedOperator);
   const selectOperatorForDeploy = useGameStore((s) => s.selectOperatorForDeploy);
   const deployPoints = useGameStore((s) => s.deployPoints);
   const deployedIds = useGameStore((s) => s.deployedOperators.map((o) => o.config.id));
 
+  // v17：移动端默认折叠
+  const [collapsed, setCollapsed] = useState(false);
+  useEffect(() => {
+    if (typeof window !== "undefined" && window.innerWidth < 1024) {
+      setCollapsed(true);
+    }
+  }, []);
+
+  if (collapsed) {
+    return (
+      <button
+        onClick={() => setCollapsed(false)}
+        className="glass-panel clip-corner-sm flex flex-col items-center gap-1 px-2 py-3 hover:bg-neon-cyan/10 transition-colors"
+        title="展开部署面板"
+      >
+        <PanelLeftOpen className="w-4 h-4 text-neon-cyan" />
+        <span className="font-display text-[9px] tracking-widest text-neon-cyan">DEPLOY</span>
+        <span className="font-mono text-[10px] text-neon-gold font-bold">{deployPoints}</span>
+      </button>
+    );
+  }
+
   return (
-    <div className="glass-panel clip-corner w-64 p-3 flex flex-col gap-2 max-h-full overflow-hidden">
+    <div className="glass-panel clip-corner w-64 max-w-[calc(100vw-24px)] p-3 flex flex-col gap-2 max-h-full overflow-hidden">
       {/* 标题 */}
       <div className="flex items-center justify-between border-b border-neon-cyan/15 pb-2">
         <div className="flex items-center gap-2">
@@ -24,15 +47,24 @@ export default function DeployPanel() {
         <div className="flex items-center gap-1">
           <span className="font-mono text-[10px] text-white/40">COST</span>
           <span className="font-display font-bold text-sm text-neon-gold">{deployPoints}</span>
+          <button
+            onClick={() => setCollapsed(true)}
+            className="ml-1 p-0.5 rounded hover:bg-white/10 transition-colors"
+            title="折叠面板"
+          >
+            <PanelLeftClose className="w-3.5 h-3.5 text-white/50" />
+          </button>
         </div>
       </div>
 
       {/* 干员列表 */}
       <div className="flex-1 overflow-y-auto flex flex-col gap-1.5 pr-1">
-        {OPERATORS.map((op) => {
+        {OPERATORS.map((op, idx) => {
           const deployed = deployedIds.includes(op.id);
           const selected = selectedOperator?.id === op.id;
           const affordable = deployPoints >= 2;
+          // v22：键盘快捷键提示（Q W E R T Y）
+          const hotkey = ["Q", "W", "E", "R", "T", "Y"][idx];
           return (
             <button
               key={op.id}
@@ -61,6 +93,13 @@ export default function DeployPanel() {
                   className="absolute inset-0 border clip-corner-sm"
                   style={{ borderColor: op.color + "60" }}
                 />
+                {/* v22：快捷键角标 */}
+                <span
+                  className="absolute bottom-0 right-0 px-0.5 text-[8px] font-mono font-bold bg-abyss-900/80"
+                  style={{ color: selected ? "#00d4ff" : "rgba(255,255,255,0.4)" }}
+                >
+                  {hotkey}
+                </span>
               </div>
               {/* 信息 */}
               <div className="flex-1 min-w-0">

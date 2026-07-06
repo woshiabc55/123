@@ -6,16 +6,21 @@ import HUD from "@/components/battle/HUD";
 import DeployPanel from "@/components/battle/DeployPanel";
 import SkillBar from "@/components/battle/SkillBar";
 import CameraControls from "@/components/battle/CameraControls";
+import SettingsPanel from "@/components/battle/SettingsPanel";
 import BattleLog from "@/components/battle/BattleLog";
 import Tutorial from "@/components/battle/Tutorial";
+import BattleResult from "@/components/battle/BattleResult";
 import { useGameStore } from "@/store/useGameStore";
 import { STAGE } from "@/game/data/stage";
+import { OPERATORS } from "@/game/data/operators";
+import type { CameraView } from "@/game/types";
 
 // ===== 战术作战页：Phaser 战场 + 悬浮 HUD =====
 export default function Battle() {
   const containerRef = useRef<HTMLDivElement>(null);
   const gameRef = useRef<Phaser.Game | null>(null);
   const reset = useGameStore((s) => s.reset);
+  const scanlineOn = useGameStore((s) => s.settings.scanline);
 
   useEffect(() => {
     if (!containerRef.current || gameRef.current) return;
@@ -28,6 +33,55 @@ export default function Battle() {
       gameRef.current = null;
     };
   }, [reset]);
+
+  // v18：键盘快捷键
+  useEffect(() => {
+    const handler = (e: KeyboardEvent) => {
+      // 忽略输入框中的按键
+      const tag = (e.target as HTMLElement)?.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA") return;
+      const s = useGameStore.getState();
+      if (s.battleEnded) return;
+
+      switch (e.key.toLowerCase()) {
+        case " ":
+        case "p":
+          e.preventDefault();
+          s.togglePause();
+          break;
+        case "1":
+          s.setSpeed(1);
+          break;
+        case "2":
+          s.setSpeed(2);
+          break;
+        case "3":
+          s.setSpeed(3);
+          break;
+        case "escape":
+          s.selectOperatorForDeploy(null);
+          break;
+        case "v": {
+          // 循环切换视角
+          const views: CameraView[] = ["tactical", "isometric", "closeup", "free"];
+          const idx = views.indexOf(s.cameraView);
+          s.setCameraView(views[(idx + 1) % views.length]);
+          break;
+        }
+        default: {
+          // Q W E R T Y → 选择干员 1-6
+          const opKeys = ["q", "w", "e", "r", "t", "y"];
+          const opIdx = opKeys.indexOf(e.key.toLowerCase());
+          if (opIdx >= 0 && opIdx < OPERATORS.length) {
+            const op = OPERATORS[opIdx];
+            s.selectOperatorForDeploy(s.selectedOperator?.id === op.id ? null : op);
+          }
+        }
+      }
+    };
+    window.addEventListener("keydown", handler);
+    return () => window.removeEventListener("keydown", handler);
+  }, []);
 
   const handleTriggerSkill = (operatorId: string, skillIndex: number) => {
     if (gameRef.current) {
@@ -44,8 +98,11 @@ export default function Battle() {
         {/* Phaser 挂载点 */}
         <div ref={containerRef} className="absolute inset-0 phaser-container" />
 
-        {/* 扫描线覆盖 */}
-        <div className="scanline-overlay pointer-events-none" />
+        {/* 扫描线覆盖（v19 受设置控制） */}
+        <div
+          className="scanline-overlay pointer-events-none"
+          style={{ display: scanlineOn ? "block" : "none" }}
+        />
 
         {/* 顶部 HUD */}
         <div className="absolute top-3 left-1/2 -translate-x-1/2 z-20 w-[min(720px,calc(100%-24px))]">
@@ -57,8 +114,9 @@ export default function Battle() {
           <DeployPanel />
         </div>
 
-        {/* 右侧视角控制 */}
-        <div className="absolute top-20 right-3 z-20">
+        {/* 右侧视角控制 + 设置 */}
+        <div className="absolute top-20 right-3 z-20 flex flex-col items-end gap-2">
+          <SettingsPanel />
           <CameraControls />
         </div>
 
@@ -86,6 +144,9 @@ export default function Battle() {
 
         {/* v2-04：新手引导 */}
         <Tutorial />
+
+        {/* v13：战斗结算页 */}
+        <BattleResult />
       </div>
     </div>
   );
